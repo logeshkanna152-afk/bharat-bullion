@@ -178,14 +178,14 @@ export function PriceChart({ history }: { history: HistoricalPoint[] }) {
               type="text"
               inputMode="decimal"
               aria-label="Custom grams for chart"
-              placeholder="g"
+              placeholder="gram"
               value={gramsInput}
               onChange={(e) => {
                 if (e.target.value === '' || /^\d*\.?\d*$/.test(e.target.value)) {
                   setGramsInput(e.target.value);
                 }
               }}
-              className="w-16 rounded-md border border-hairline bg-alabaster px-2 py-1 text-xs font-semibold tabular-nums outline-none focus:border-teak-900 dark:border-white/15 dark:bg-teak-950 dark:text-white"
+              className="w-20 rounded-md border border-hairline bg-alabaster px-2.5 py-1 text-xs font-semibold tabular-nums outline-none focus:border-teak-900 dark:border-white/15 dark:bg-teak-950 dark:text-white"
             />
           </div>
 
@@ -298,8 +298,8 @@ export function PriceChart({ history }: { history: HistoricalPoint[] }) {
         </svg>
 
         <div className="flex justify-between border-t border-hairline pt-2 text-xs text-ink-600 dark:border-white/10 dark:text-slate-400 tabular-nums">
-          <span>Period low ({activeGrams}g): {formatInr(minVal)}</span>
-          <span>Period high ({activeGrams}g): {formatInr(maxVal)}</span>
+          <span>Period low ({activeGrams} gram): {formatInr(minVal)}</span>
+          <span>Period high ({activeGrams} gram): {formatInr(maxVal)}</span>
         </div>
       </div>
     </div>

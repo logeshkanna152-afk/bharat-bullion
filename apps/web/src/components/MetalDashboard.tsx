@@ -208,7 +208,7 @@ export function MetalDashboard({
                     type="text"
                     inputMode="decimal"
                     aria-label="Custom grams for showroom board"
-                    placeholder="grams"
+                    placeholder="gram"
                     value={gramsInput}
                     onChange={(e) => {
                       if (e.target.value === '' || /^\d*\.?\d*$/.test(e.target.value)) {
@@ -217,7 +217,7 @@ export function MetalDashboard({
                     }}
                     className="w-14 bg-transparent text-xs font-semibold text-white tabular-nums outline-none placeholder:text-slate-500"
                   />
-                  <span className="text-slate-400">g</span>
+                  <span className="text-slate-400">gram</span>
                 </label>
               </div>
 
