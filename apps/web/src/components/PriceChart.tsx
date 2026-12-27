@@ -166,7 +166,7 @@ export function PriceChart({ history }: { history: HistoricalPoint[] }) {
                 type="button"
                 onClick={() => setGramsInput(String(g))}
                 className={`rounded-md border px-2 py-1 text-xs font-medium tabular-nums ${
-                  activeGrams === g
+                  gramsInput !== '' && activeGrams === g
                     ? 'border-teak-900 bg-teak-900 text-white dark:border-brass-300 dark:bg-brass-400 dark:text-teak-950'
                     : 'border-hairline text-ink-600 dark:border-white/15 dark:text-slate-300'
                 }`}
@@ -199,7 +199,7 @@ export function PriceChart({ history }: { history: HistoricalPoint[] }) {
                 type="button"
                 onClick={() => setDaysInput(String(d))}
                 className={`rounded-md border px-2 py-1 text-xs font-medium tabular-nums ${
-                  activeDays === d
+                  daysInput !== '' && activeDays === d
                     ? 'border-teak-900 bg-teak-900 text-white dark:border-brass-300 dark:bg-brass-400 dark:text-teak-950'
                     : 'border-hairline text-ink-600 dark:border-white/15 dark:text-slate-300'
                 }`}

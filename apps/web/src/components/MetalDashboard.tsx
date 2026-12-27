@@ -98,8 +98,9 @@ export function MetalDashboard({
   const [syncing, setSyncing] = useState(false);
 
   const activeGrams = (() => {
+    if (gramsInput.trim() === '') return 0;
     const n = Number(gramsInput);
-    return Number.isFinite(n) && n > 0 ? n : 1;
+    return Number.isFinite(n) && n > 0 ? n : 0;
   })();
   const unitLabel = formatGramsLabel(activeGrams);
 
@@ -183,37 +184,41 @@ export function MetalDashboard({
             </div>
 
             <div className="flex flex-col items-start lg:items-end gap-2.5">
-              <div className="flex flex-wrap items-center gap-1 rounded-lg bg-teak-950/70 p-1 border border-white/10">
-                {[1, 8, 10, 100, 1000].map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    onClick={() => setGramsInput(String(g))}
-                    className={`rounded-md px-3 py-1.5 text-xs font-semibold tabular-nums transition-colors ${
-                      activeGrams === g
-                        ? 'bg-brass-400 text-teak-950'
-                        : 'text-slate-200 hover:bg-white/10'
-                    }`}
-                  >
-                    {g === 1000 ? '1kg' : `${g}g`}
-                  </button>
-                ))}
-                <div className="flex items-center rounded-md border border-white/15 bg-teak-900 px-2 py-1 ml-0.5">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                <div className="flex items-center gap-1 rounded-lg bg-teak-950/70 p-1 border border-white/10">
+                  {[1, 8, 10, 100, 1000].map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => setGramsInput(String(g))}
+                      className={`rounded-md px-2.5 py-1.5 text-xs font-semibold tabular-nums transition-colors ${
+                        gramsInput !== '' && activeGrams === g
+                          ? 'bg-brass-400 text-teak-950'
+                          : 'text-slate-200 hover:bg-white/10'
+                      }`}
+                    >
+                      {g === 1000 ? '1kg' : `${g}g`}
+                    </button>
+                  ))}
+                </div>
+
+                <label className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-teak-950/70 px-3 py-1.5 text-xs text-slate-300">
+                  <span className="text-slate-400">Custom</span>
                   <input
                     type="text"
                     inputMode="decimal"
                     aria-label="Custom grams for showroom board"
-                    placeholder="0"
+                    placeholder="grams"
                     value={gramsInput}
                     onChange={(e) => {
                       if (e.target.value === '' || /^\d*\.?\d*$/.test(e.target.value)) {
                         setGramsInput(e.target.value);
                       }
                     }}
-                    className="w-12 bg-transparent text-xs font-semibold text-white tabular-nums outline-none placeholder:text-slate-400"
+                    className="w-14 bg-transparent text-xs font-semibold text-white tabular-nums outline-none placeholder:text-slate-500"
                   />
-                  <span className="text-xs text-slate-400">g</span>
-                </div>
+                  <span className="text-slate-400">g</span>
+                </label>
               </div>
 
               <button
