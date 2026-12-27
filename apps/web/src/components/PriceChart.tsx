@@ -8,42 +8,60 @@ type SeriesKey = 'gold24k10g' | 'gold22k10g' | 'silver1kg' | 'platinum10g';
 
 const SERIES_META: Record<
   SeriesKey,
-  { label: string; unit: string; color: string }
+  { label: string; baseGrams: number; color: string }
 > = {
   gold24k10g: {
     label: '24K Gold',
-    unit: 'per 10g',
+    baseGrams: 10,
     color: '#A67C00',
   },
   gold22k10g: {
     label: '22K Gold',
-    unit: 'per 10g',
+    baseGrams: 10,
     color: '#C59B27',
   },
   silver1kg: {
     label: '999 Silver',
-    unit: 'per 1kg',
+    baseGrams: 1000,
     color: '#4B5754',
   },
   platinum10g: {
     label: '999 Platinum',
-    unit: 'per 10g',
+    baseGrams: 10,
     color: '#193B35',
   },
 };
 
 export function PriceChart({ history }: { history: HistoricalPoint[] }) {
   const [seriesKey, setSeriesKey] = useState<SeriesKey>('gold22k10g');
-  const [range, setRange] = useState<7 | 30 | 90 | 365>(30);
+  const [daysInput, setDaysInput] = useState('30');
+  const [gramsInput, setGramsInput] = useState('10');
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
-  const visible = useMemo(() => {
-    return history.slice(-Math.min(range, history.length));
-  }, [history, range]);
+  const meta = SERIES_META[seriesKey];
+  const maxAvailableDays = Math.max(2, history.length);
 
-  const values = visible.map((p) => p[seriesKey]);
-  const minVal = Math.min(...values);
-  const maxVal = Math.max(...values);
+  const activeDays = useMemo(() => {
+    const parsed = Math.floor(Number(daysInput));
+    if (!Number.isFinite(parsed) || parsed < 2) return 2;
+    return Math.min(maxAvailableDays, parsed);
+  }, [daysInput, maxAvailableDays]);
+
+  const activeGrams = useMemo(() => {
+    const parsed = Number(gramsInput);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+  }, [gramsInput]);
+
+  const visible = useMemo(() => {
+    return history.slice(-activeDays).map((p) => {
+      const scaledVal = Math.round((p[seriesKey] / meta.baseGrams) * activeGrams);
+      return { date: p.date, val: scaledVal };
+    });
+  }, [history, activeDays, seriesKey, meta.baseGrams, activeGrams]);
+
+  const values = visible.map((p) => p.val);
+  const minVal = values.length > 0 ? Math.min(...values) : 0;
+  const maxVal = values.length > 0 ? Math.max(...values) : 0;
   const span = Math.max(1, maxVal - minVal);
 
   const width = 720;
@@ -57,8 +75,8 @@ export function PriceChart({ history }: { history: HistoricalPoint[] }) {
         ? width / 2
         : padX + (idx / (visible.length - 1)) * (width - padX * 2);
     const y =
-      height - padY - ((p[seriesKey] - minVal) / span) * (height - padY * 2);
-    return { x, y, point: p, val: p[seriesKey] };
+      height - padY - ((p.val - minVal) / span) * (height - padY * 2);
+    return { x, y, point: p, val: p.val };
   });
 
   const linePath = points
@@ -78,44 +96,52 @@ export function PriceChart({ history }: { history: HistoricalPoint[] }) {
   const lastVal = values[values.length - 1] ?? 0;
   const periodChange = lastVal - firstVal;
   const periodPct = firstVal > 0 ? ((periodChange / firstVal) * 100).toFixed(2) : '0.00';
-  const meta = SERIES_META[seriesKey];
+
+  const handleSelectSeries = (nextKey: SeriesKey) => {
+    setSeriesKey(nextKey);
+    if (nextKey === 'silver1kg' && gramsInput === '10') {
+      setGramsInput('1000');
+    } else if (nextKey !== 'silver1kg' && gramsInput === '1000') {
+      setGramsInput('10');
+    }
+  };
 
   return (
     <div className="rounded-xl border border-hairline bg-white p-5 dark:border-white/10 dark:bg-teak-900">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="flex items-baseline gap-2.5">
-            <h3 className="font-serif text-xl font-semibold text-teak-900 dark:text-white">
-              {meta.label} trend
-            </h3>
-            <span
-              className={`text-xs font-semibold tabular-nums ${
-                periodChange >= 0
-                  ? 'text-[#136F43] dark:text-emerald-400'
-                  : 'text-[#B42318] dark:text-rose-400'
-              }`}
-            >
-              {periodChange >= 0 ? '+' : ''}
-              {periodPct}% over {range === 365 ? '1 year' : `${range} days`}
-            </span>
-          </div>
-          {activePoint && (
-            <div className="mt-1 text-sm text-ink-600 dark:text-slate-300 tabular-nums">
-              <span className="font-bold text-ink-900 dark:text-white">
-                {formatInr(activePoint.val)}
-              </span>{' '}
-              <span>{meta.unit}</span> on <span>{activePoint.point.date}</span>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <div className="flex flex-wrap items-baseline gap-2.5">
+              <h3 className="font-serif text-xl font-semibold text-teak-900 dark:text-white">
+                {meta.label} trend
+              </h3>
+              <span
+                className={`text-xs font-semibold tabular-nums ${
+                  periodChange >= 0
+                    ? 'text-[#136F43] dark:text-emerald-400'
+                    : 'text-[#B42318] dark:text-rose-400'
+                }`}
+              >
+                {periodChange >= 0 ? '+' : ''}
+                {periodPct}% over {activeDays} days
+              </span>
             </div>
-          )}
-        </div>
+            {activePoint && (
+              <div className="mt-1 text-sm text-ink-600 dark:text-slate-300 tabular-nums">
+                <span className="font-bold text-ink-900 dark:text-white">
+                  {formatInr(activePoint.val)}
+                </span>{' '}
+                <span>for {activeGrams}g</span> on <span>{activePoint.point.date}</span>
+              </div>
+            )}
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-lg border border-hairline bg-alabaster p-0.5 dark:border-white/10 dark:bg-teak-950">
+          <div className="flex flex-wrap rounded-lg border border-hairline bg-alabaster p-0.5 dark:border-white/10 dark:bg-teak-950 self-start">
             {(Object.keys(SERIES_META) as SeriesKey[]).map((key) => (
               <button
                 key={key}
                 type="button"
-                onClick={() => setSeriesKey(key)}
+                onClick={() => handleSelectSeries(key)}
                 className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                   seriesKey === key
                     ? 'bg-teak-900 text-white dark:bg-brass-400 dark:text-teak-950'
@@ -126,22 +152,74 @@ export function PriceChart({ history }: { history: HistoricalPoint[] }) {
               </button>
             ))}
           </div>
+        </div>
 
-          <div className="flex rounded-lg border border-hairline bg-alabaster p-0.5 dark:border-white/10 dark:bg-teak-950">
-            {([7, 30, 90, 365] as const).map((r) => (
+        {/* Gram & Days Controls */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-y border-hairline py-2.5 dark:border-white/10">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs font-medium text-ink-600 dark:text-slate-300 mr-1">
+              Grams
+            </span>
+            {[1, 8, 10, 100, 1000].map((g) => (
               <button
-                key={r}
+                key={g}
                 type="button"
-                onClick={() => setRange(r)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                  range === r
-                    ? 'bg-white text-ink-900 shadow-sm dark:bg-white/15 dark:text-white'
-                    : 'text-ink-600 dark:text-slate-300'
+                onClick={() => setGramsInput(String(g))}
+                className={`rounded-md border px-2 py-1 text-xs font-medium tabular-nums ${
+                  activeGrams === g
+                    ? 'border-teak-900 bg-teak-900 text-white dark:border-brass-300 dark:bg-brass-400 dark:text-teak-950'
+                    : 'border-hairline text-ink-600 dark:border-white/15 dark:text-slate-300'
                 }`}
               >
-                {r === 365 ? '1Y' : `${r}D`}
+                {g === 1000 ? '1kg' : `${g}g`}
               </button>
             ))}
+            <input
+              type="text"
+              inputMode="decimal"
+              aria-label="Custom grams for chart"
+              placeholder="g"
+              value={gramsInput}
+              onChange={(e) => {
+                if (e.target.value === '' || /^\d*\.?\d*$/.test(e.target.value)) {
+                  setGramsInput(e.target.value);
+                }
+              }}
+              className="w-16 rounded-md border border-hairline bg-alabaster px-2 py-1 text-xs font-semibold tabular-nums outline-none focus:border-teak-900 dark:border-white/15 dark:bg-teak-950 dark:text-white"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs font-medium text-ink-600 dark:text-slate-300 mr-1">
+              Days
+            </span>
+            {[7, 30, 90, 365].map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setDaysInput(String(d))}
+                className={`rounded-md border px-2 py-1 text-xs font-medium tabular-nums ${
+                  activeDays === d
+                    ? 'border-teak-900 bg-teak-900 text-white dark:border-brass-300 dark:bg-brass-400 dark:text-teak-950'
+                    : 'border-hairline text-ink-600 dark:border-white/15 dark:text-slate-300'
+                }`}
+              >
+                {d === 365 ? '1Y' : `${d}D`}
+              </button>
+            ))}
+            <input
+              type="text"
+              inputMode="numeric"
+              aria-label="Custom days for chart"
+              placeholder="Days"
+              value={daysInput}
+              onChange={(e) => {
+                if (e.target.value === '' || /^\d+$/.test(e.target.value)) {
+                  setDaysInput(e.target.value);
+                }
+              }}
+              className="w-16 rounded-md border border-hairline bg-alabaster px-2 py-1 text-xs font-semibold tabular-nums outline-none focus:border-teak-900 dark:border-white/15 dark:bg-teak-950 dark:text-white"
+            />
           </div>
         </div>
       </div>
@@ -220,8 +298,8 @@ export function PriceChart({ history }: { history: HistoricalPoint[] }) {
         </svg>
 
         <div className="flex justify-between border-t border-hairline pt-2 text-xs text-ink-600 dark:border-white/10 dark:text-slate-400 tabular-nums">
-          <span>Period low: {formatInr(minVal)}</span>
-          <span>Period high: {formatInr(maxVal)}</span>
+          <span>Period low ({activeGrams}g): {formatInr(minVal)}</span>
+          <span>Period high ({activeGrams}g): {formatInr(maxVal)}</span>
         </div>
       </div>
     </div>

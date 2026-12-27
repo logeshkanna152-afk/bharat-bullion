@@ -110,6 +110,7 @@ export function MetalDashboard({
     const params = new URLSearchParams();
     if (quote.stateSlug) params.set('state', quote.stateSlug);
     if (quote.citySlug) params.set('city', quote.citySlug);
+    params.set('days', '365');
     const res = await fetch(`/api/rates?${params.toString()}`, { cache: 'no-store' });
     if (res.ok) {
       const data = (await res.json()) as {
