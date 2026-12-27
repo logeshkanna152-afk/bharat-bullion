@@ -8,7 +8,6 @@ import {
   type HistoricalPoint,
   type MetalQuoteBundle,
   type PriceLine,
-  type WeightUnit,
 } from '@bharat-bullion/core';
 import {
   ArrowDownRight,
@@ -28,47 +27,39 @@ interface MetalDashboardProps {
   breadcrumb?: Array<{ label: string; href: string }>;
 }
 
-function getPriceByUnit(line: PriceLine, unit: WeightUnit): number {
-  switch (unit) {
-    case '1g':
-      return line.per1g;
-    case '8g':
-      return line.per8g;
-    case '10g':
-      return line.per10g;
-    case '100g':
-      return line.per100g;
-    case '1kg':
-      return line.per1kg;
-  }
+function getPriceForGrams(line: PriceLine, grams: number): number {
+  if (grams === 1) return line.per1g;
+  if (grams === 8) return line.per8g;
+  if (grams === 10) return line.per10g;
+  if (grams === 100) return line.per100g;
+  if (grams === 1000) return line.per1kg;
+  return Math.round((line.per10g / 10) * grams);
 }
 
-function getDeltaByUnit(line: PriceLine, unit: WeightUnit): number {
-  switch (unit) {
-    case '1g':
-      return line.delta1g;
-    case '8g':
-      return Math.round(line.delta1g * 8);
-    case '10g':
-      return line.delta10g;
-    case '100g':
-      return line.delta10g * 10;
-    case '1kg':
-      return line.delta10g * 100;
-  }
+function getDeltaForGrams(line: PriceLine, grams: number): number {
+  if (grams === 1) return line.delta1g;
+  if (grams === 8) return Math.round(line.delta1g * 8);
+  if (grams === 10) return line.delta10g;
+  if (grams === 100) return line.delta10g * 10;
+  if (grams === 1000) return line.delta10g * 100;
+  return Math.round((line.delta10g / 10) * grams);
+}
+
+function formatGramsLabel(grams: number): string {
+  return grams === 1000 ? '1kg' : `${grams}g`;
 }
 
 function DeltaReadout({
   line,
-  unit,
+  grams,
   onDark = false,
 }: {
   line: PriceLine;
-  unit: WeightUnit;
+  grams: number;
   onDark?: boolean;
 }) {
   const positive = line.delta10g >= 0;
-  const deltaInr = getDeltaByUnit(line, unit);
+  const deltaInr = getDeltaForGrams(line, grams);
   const colorClass = onDark
     ? positive
       ? 'text-emerald-300'
@@ -101,10 +92,16 @@ export function MetalDashboard({
   breadcrumb,
 }: MetalDashboardProps) {
   const { t } = usePreferences();
-  const [unit, setUnit] = useState<WeightUnit>('10g');
+  const [gramsInput, setGramsInput] = useState('10');
   const [quote, setQuote] = useState<MetalQuoteBundle>(initialQuote);
   const [history, setHistory] = useState<HistoricalPoint[]>(initialHistory);
   const [syncing, setSyncing] = useState(false);
+
+  const activeGrams = (() => {
+    const n = Number(gramsInput);
+    return Number.isFinite(n) && n > 0 ? n : 1;
+  })();
+  const unitLabel = formatGramsLabel(activeGrams);
 
   const refreshQuotes = useCallback(async () => {
     const params = new URLSearchParams();
@@ -187,20 +184,36 @@ export function MetalDashboard({
 
             <div className="flex flex-col items-start lg:items-end gap-2.5">
               <div className="flex flex-wrap items-center gap-1 rounded-lg bg-teak-950/70 p-1 border border-white/10">
-                {(['1g', '8g', '10g', '100g', '1kg'] as WeightUnit[]).map((u) => (
+                {[1, 8, 10, 100, 1000].map((g) => (
                   <button
-                    key={u}
+                    key={g}
                     type="button"
-                    onClick={() => setUnit(u)}
+                    onClick={() => setGramsInput(String(g))}
                     className={`rounded-md px-3 py-1.5 text-xs font-semibold tabular-nums transition-colors ${
-                      unit === u
+                      activeGrams === g
                         ? 'bg-brass-400 text-teak-950'
                         : 'text-slate-200 hover:bg-white/10'
                     }`}
                   >
-                    {u}
+                    {g === 1000 ? '1kg' : `${g}g`}
                   </button>
                 ))}
+                <div className="flex items-center rounded-md border border-white/15 bg-teak-900 px-2 py-1 ml-0.5">
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    aria-label="Custom grams for showroom board"
+                    placeholder="0"
+                    value={gramsInput}
+                    onChange={(e) => {
+                      if (e.target.value === '' || /^\d*\.?\d*$/.test(e.target.value)) {
+                        setGramsInput(e.target.value);
+                      }
+                    }}
+                    className="w-12 bg-transparent text-xs font-semibold text-white tabular-nums outline-none placeholder:text-slate-400"
+                  />
+                  <span className="text-xs text-slate-400">g</span>
+                </div>
               </div>
 
               <button
@@ -224,12 +237,12 @@ export function MetalDashboard({
             <div className="md:pr-6">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium text-slate-300">
-                  {t.gold24k} (999) for {unit}
+                  {t.gold24k} (999) for {unitLabel}
                 </span>
-                <DeltaReadout line={gold24} unit={unit} onDark />
+                <DeltaReadout line={gold24} grams={activeGrams} onDark />
               </div>
               <div className="mt-2 text-4xl sm:text-5xl font-bold tracking-tight text-brass-300 tabular-nums">
-                {formatInr(getPriceByUnit(gold24, unit))}
+                {formatInr(getPriceForGrams(gold24, activeGrams))}
               </div>
               <div className="mt-2 text-xs text-slate-300 tabular-nums">
                 1 gram: {formatInr(gold24.per1g)} · 1 sovereign (8g): {formatInr(gold24.per8g)}
@@ -239,12 +252,12 @@ export function MetalDashboard({
             <div className="md:pl-6 border-t border-white/10 pt-5 md:border-t-0 md:pt-0">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium text-slate-300">
-                  {t.gold22k} (916) for {unit}
+                  {t.gold22k} (916) for {unitLabel}
                 </span>
-                <DeltaReadout line={gold22} unit={unit} onDark />
+                <DeltaReadout line={gold22} grams={activeGrams} onDark />
               </div>
               <div className="mt-2 text-4xl sm:text-5xl font-bold tracking-tight text-white tabular-nums">
-                {formatInr(getPriceByUnit(gold22, unit))}
+                {formatInr(getPriceForGrams(gold22, activeGrams))}
               </div>
               <div className="mt-2 text-xs text-slate-300 tabular-nums">
                 1 gram: {formatInr(gold22.per1g)} · 1 sovereign (8g): {formatInr(gold22.per8g)}
@@ -257,32 +270,32 @@ export function MetalDashboard({
         <div className="grid grid-cols-1 divide-y divide-white/10 border-t border-white/10 bg-teak-950/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <div className="px-6 py-4 flex items-center justify-between">
             <div>
-              <div className="text-xs text-slate-300">{t.gold18k} ({unit})</div>
+              <div className="text-xs text-slate-300">{t.gold18k} ({unitLabel})</div>
               <div className="mt-0.5 text-lg font-bold tabular-nums">
-                {formatInr(getPriceByUnit(gold18, unit))}
+                {formatInr(getPriceForGrams(gold18, activeGrams))}
               </div>
             </div>
-            <DeltaReadout line={gold18} unit={unit} onDark />
+            <DeltaReadout line={gold18} grams={activeGrams} onDark />
           </div>
 
           <div className="px-6 py-4 flex items-center justify-between">
             <div>
-              <div className="text-xs text-slate-300">{t.silver999} ({unit})</div>
+              <div className="text-xs text-slate-300">{t.silver999} ({unitLabel})</div>
               <div className="mt-0.5 text-lg font-bold tabular-nums">
-                {formatInr(getPriceByUnit(silver999, unit))}
+                {formatInr(getPriceForGrams(silver999, activeGrams))}
               </div>
             </div>
-            <DeltaReadout line={silver999} unit={unit} onDark />
+            <DeltaReadout line={silver999} grams={activeGrams} onDark />
           </div>
 
           <div className="px-6 py-4 flex items-center justify-between">
             <div>
-              <div className="text-xs text-slate-300">{t.platinum999} ({unit})</div>
+              <div className="text-xs text-slate-300">{t.platinum999} ({unitLabel})</div>
               <div className="mt-0.5 text-lg font-bold tabular-nums">
-                {formatInr(getPriceByUnit(platinum999, unit))}
+                {formatInr(getPriceForGrams(platinum999, activeGrams))}
               </div>
             </div>
-            <DeltaReadout line={platinum999} unit={unit} onDark />
+            <DeltaReadout line={platinum999} grams={activeGrams} onDark />
           </div>
         </div>
       </section>
