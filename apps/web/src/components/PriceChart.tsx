@@ -131,7 +131,7 @@ export function PriceChart({ history }: { history: HistoricalPoint[] }) {
                 <span className="font-bold text-ink-900 dark:text-white">
                   {formatInr(activePoint.val)}
                 </span>{' '}
-                <span>for {activeGrams}gram</span> on <span>{activePoint.point.date}</span>
+                <span>for {activeGrams} gram</span> on <span>{activePoint.point.date}</span>
               </div>
             )}
           </div>
