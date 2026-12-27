@@ -6,7 +6,8 @@ export interface PriceAlertRecord {
   id: string;
   citySlug: string;
   cityName: string;
-  metal: 'gold_24k' | 'gold_22k' | 'silver_999' | 'platinum_999';
+  metal: 'gold_24k' | 'gold_22k' | 'gold_18k' | 'silver_999' | 'platinum_999';
+  weightGrams: number;
   targetInrPer10gOrKg: number;
   direction: 'below' | 'above';
   contact: string;
@@ -84,12 +85,19 @@ function getDb(): SqliteDb | null {
         city_slug TEXT NOT NULL,
         city_name TEXT NOT NULL,
         metal TEXT NOT NULL,
+        weight_grams REAL NOT NULL DEFAULT 10,
         target_inr REAL NOT NULL,
         direction TEXT NOT NULL,
         contact TEXT NOT NULL,
         created_at TEXT NOT NULL
       );
     `);
+
+    try {
+      db.exec(`ALTER TABLE price_alerts ADD COLUMN weight_grams REAL NOT NULL DEFAULT 10`);
+    } catch {
+      // Column already exists
+    }
 
     dbInstance = db;
     return db;
@@ -223,7 +231,7 @@ export function listPriceAlerts(): PriceAlertRecord[] {
 
   const rows = db
     .prepare(
-      `SELECT id, city_slug, city_name, metal, target_inr, direction, contact, created_at FROM price_alerts ORDER BY created_at DESC`
+      `SELECT id, city_slug, city_name, metal, weight_grams, target_inr, direction, contact, created_at FROM price_alerts ORDER BY created_at DESC`
     )
     .all();
 
@@ -232,6 +240,7 @@ export function listPriceAlerts(): PriceAlertRecord[] {
     citySlug: String(row.city_slug),
     cityName: String(row.city_name),
     metal: String(row.metal) as PriceAlertRecord['metal'],
+    weightGrams: row.weight_grams != null ? Number(row.weight_grams) : 10,
     targetInrPer10gOrKg: Number(row.target_inr),
     direction: String(row.direction) as 'below' | 'above',
     contact: String(row.contact),
@@ -247,13 +256,14 @@ export function createPriceAlert(alert: PriceAlertRecord): void {
   }
 
   db.prepare(
-    `INSERT INTO price_alerts (id, city_slug, city_name, metal, target_inr, direction, contact, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO price_alerts (id, city_slug, city_name, metal, weight_grams, target_inr, direction, contact, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).run(
     alert.id,
     alert.citySlug,
     alert.cityName,
     alert.metal,
+    alert.weightGrams,
     alert.targetInrPer10gOrKg,
     alert.direction,
     alert.contact,

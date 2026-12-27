@@ -1,20 +1,31 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { MetalQuoteBundle } from '@bharat-bullion/core';
 import { Trash2 } from 'lucide-react';
 import { formatInr } from './PreferencesProvider';
+
+type AlertMetal = 'gold_24k' | 'gold_22k' | 'gold_18k' | 'silver_999' | 'platinum_999';
 
 interface AlertItem {
   id: string;
   citySlug: string;
   cityName: string;
-  metal: 'gold_24k' | 'gold_22k' | 'silver_999' | 'platinum_999';
+  metal: AlertMetal;
+  weightGrams: number;
   targetInrPer10gOrKg: number;
   direction: 'below' | 'above';
   contact: string;
   createdAt: string;
 }
+
+const METAL_LABELS: Record<AlertMetal, string> = {
+  gold_24k: '24K Gold',
+  gold_22k: '22K Gold',
+  gold_18k: '18K Gold',
+  silver_999: '999 Silver',
+  platinum_999: '999 Platinum',
+};
 
 export function AlertsPanel({
   citySummaries,
@@ -23,11 +34,45 @@ export function AlertsPanel({
 }) {
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const [citySlug, setCitySlug] = useState('madurai');
-  const [metal, setMetal] = useState<AlertItem['metal']>('gold_22k');
+  const [metal, setMetal] = useState<AlertMetal>('gold_22k');
+  const [weightInput, setWeightInput] = useState('10');
   const [direction, setDirection] = useState<'below' | 'above'>('below');
   const [target, setTarget] = useState('115000');
   const [contact, setContact] = useState('');
   const [status, setStatus] = useState<string | null>(null);
+
+  const selectedCity = useMemo(
+    () => citySummaries.find((c) => c.citySlug === citySlug) ?? citySummaries[0],
+    [citySummaries, citySlug]
+  );
+
+  const numericWeight = useMemo(() => {
+    const n = Number(weightInput);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }, [weightInput]);
+
+  const liveRateForWeight = useMemo(() => {
+    if (!selectedCity || numericWeight <= 0) return 0;
+    let per1g = 0;
+    switch (metal) {
+      case 'gold_24k':
+        per1g = selectedCity.gold['24K'].per1g;
+        break;
+      case 'gold_22k':
+        per1g = selectedCity.gold['22K'].per1g;
+        break;
+      case 'gold_18k':
+        per1g = selectedCity.gold['18K'].per1g;
+        break;
+      case 'silver_999':
+        per1g = selectedCity.silver['999'].per1g;
+        break;
+      case 'platinum_999':
+        per1g = selectedCity.platinum['999'].per1g;
+        break;
+    }
+    return Math.round(per1g * numericWeight);
+  }, [selectedCity, metal, numericWeight]);
 
   const loadAlerts = async () => {
     const res = await fetch('/api/alerts');
@@ -43,14 +88,14 @@ export function AlertsPanel({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const city = citySummaries.find((c) => c.citySlug === citySlug);
     const res = await fetch('/api/alerts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         citySlug,
-        cityName: city?.locationName ?? citySlug,
+        cityName: selectedCity?.locationName ?? citySlug,
         metal,
+        weightGrams: numericWeight,
         direction,
         targetInrPer10gOrKg: Number(target),
         contact,
@@ -62,7 +107,7 @@ export function AlertsPanel({
       setContact('');
       loadAlerts();
     } else {
-      setStatus('Enter a valid target price and email or phone number.');
+      setStatus('Enter a valid gram weight, target price, and email or phone number.');
     }
   };
 
@@ -72,7 +117,7 @@ export function AlertsPanel({
   };
 
   const inputClass =
-    'rounded-lg border border-hairline bg-alabaster px-3 py-2.5 text-sm font-medium dark:border-white/15 dark:bg-teak-950 dark:text-white';
+    'mt-1.5 w-full rounded-lg border border-hairline bg-alabaster px-3 py-2.5 text-sm font-medium dark:border-white/15 dark:bg-teak-950 dark:text-white';
 
   return (
     <div className="space-y-6">
@@ -81,17 +126,17 @@ export function AlertsPanel({
           Price target alerts
         </h1>
         <p className="mt-1 text-sm text-ink-600 dark:text-slate-300">
-          Track a city price threshold and keep a watchlist of target rates.
+          Pick a city, metal, and exact gram weight to track your target rate.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
               City
               <select
                 value={citySlug}
                 onChange={(e) => setCitySlug(e.target.value)}
-                className={`${inputClass} mt-1.5 w-full`}
+                className={inputClass}
               >
                 {citySummaries.map((c) => (
                   <option key={c.citySlug} value={c.citySlug}>
@@ -102,17 +147,34 @@ export function AlertsPanel({
             </label>
 
             <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
-              Metal
+              Metal &amp; purity
               <select
                 value={metal}
-                onChange={(e) => setMetal(e.target.value as AlertItem['metal'])}
-                className={`${inputClass} mt-1.5 w-full`}
+                onChange={(e) => setMetal(e.target.value as AlertMetal)}
+                className={inputClass}
               >
-                <option value="gold_22k">22K Gold (10g)</option>
-                <option value="gold_24k">24K Gold (10g)</option>
-                <option value="silver_999">999 Silver (1kg)</option>
-                <option value="platinum_999">999 Platinum (10g)</option>
+                <option value="gold_22k">22K Gold</option>
+                <option value="gold_24k">24K Gold</option>
+                <option value="gold_18k">18K Gold</option>
+                <option value="silver_999">999 Silver</option>
+                <option value="platinum_999">999 Platinum</option>
               </select>
+            </label>
+
+            <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
+              Weight in grams
+              <input
+                type="text"
+                inputMode="decimal"
+                placeholder="10"
+                value={weightInput}
+                onChange={(e) => {
+                  if (e.target.value === '' || /^\d*\.?\d*$/.test(e.target.value)) {
+                    setWeightInput(e.target.value);
+                  }
+                }}
+                className={`${inputClass} tabular-nums`}
+              />
             </label>
 
             <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
@@ -120,7 +182,7 @@ export function AlertsPanel({
               <select
                 value={direction}
                 onChange={(e) => setDirection(e.target.value === 'above' ? 'above' : 'below')}
-                className={`${inputClass} mt-1.5 w-full`}
+                className={inputClass}
               >
                 <option value="below">Drops below</option>
                 <option value="above">Rises above</option>
@@ -139,9 +201,41 @@ export function AlertsPanel({
                   }
                 }}
                 placeholder="e.g. 115000"
-                className={`${inputClass} mt-1.5 w-full tabular-nums`}
+                className={`${inputClass} tabular-nums`}
               />
             </label>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-600 dark:text-slate-300">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[1, 8, 10, 50, 100, 1000].map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setWeightInput(String(g))}
+                  className={`rounded-md border px-2.5 py-1 text-xs font-medium tabular-nums ${
+                    numericWeight === g
+                      ? 'border-teak-900 bg-teak-900 text-white dark:border-brass-300 dark:bg-brass-400 dark:text-teak-950'
+                      : 'border-hairline text-ink-600 dark:border-white/15 dark:text-slate-300'
+                  }`}
+                >
+                  {g === 1000 ? '1 kg (1000g)' : `${g}g`}
+                </button>
+              ))}
+            </div>
+
+            {liveRateForWeight > 0 && (
+              <div className="tabular-nums">
+                Current {selectedCity?.locationName} rate for {numericWeight}g:{' '}
+                <button
+                  type="button"
+                  onClick={() => setTarget(String(liveRateForWeight))}
+                  className="font-semibold text-teak-900 underline underline-offset-4 hover:text-brass-600 dark:text-brass-300"
+                >
+                  {formatInr(liveRateForWeight)} (use as target)
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -152,7 +246,7 @@ export function AlertsPanel({
                 value={contact}
                 onChange={(e) => setContact(e.target.value)}
                 placeholder="Enter email address or 10-digit mobile number"
-                className={`${inputClass} mt-1.5 w-full`}
+                className={inputClass}
               />
             </label>
             <button
@@ -179,7 +273,9 @@ export function AlertsPanel({
               <div key={a.id} className="flex items-center justify-between py-3 text-sm tabular-nums">
                 <div>
                   <span className="font-semibold">{a.cityName}</span>{' '}
-                  <span className="text-ink-400">({a.metal.replace('_', ' ')})</span>{' '}
+                  <span className="text-ink-400">
+                    ({METAL_LABELS[a.metal] ?? a.metal} for {a.weightGrams ?? 10}g)
+                  </span>{' '}
                   <span>{a.direction === 'below' ? '≤' : '≥'}</span>{' '}
                   <span className="font-bold text-teak-900 dark:text-brass-300">
                     {formatInr(a.targetInrPer10gOrKg)}
