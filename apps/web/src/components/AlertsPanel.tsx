@@ -84,55 +84,80 @@ export function AlertsPanel({
           Track a city price threshold and keep a watchlist of target rates.
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <select value={citySlug} onChange={(e) => setCitySlug(e.target.value)} className={inputClass}>
-            {citySummaries.map((c) => (
-              <option key={c.citySlug} value={c.citySlug}>
-                {c.locationName} ({c.stateName})
-              </option>
-            ))}
-          </select>
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
+              City
+              <select
+                value={citySlug}
+                onChange={(e) => setCitySlug(e.target.value)}
+                className={`${inputClass} mt-1.5 w-full`}
+              >
+                {citySummaries.map((c) => (
+                  <option key={c.citySlug} value={c.citySlug}>
+                    {c.locationName} ({c.stateName})
+                  </option>
+                ))}
+              </select>
+            </label>
 
-          <select
-            value={metal}
-            onChange={(e) => setMetal(e.target.value as AlertItem['metal'])}
-            className={inputClass}
-          >
-            <option value="gold_22k">22K Gold (10g)</option>
-            <option value="gold_24k">24K Gold (10g)</option>
-            <option value="silver_999">999 Silver (1kg)</option>
-            <option value="platinum_999">999 Platinum (10g)</option>
-          </select>
+            <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
+              Metal
+              <select
+                value={metal}
+                onChange={(e) => setMetal(e.target.value as AlertItem['metal'])}
+                className={`${inputClass} mt-1.5 w-full`}
+              >
+                <option value="gold_22k">22K Gold (10g)</option>
+                <option value="gold_24k">24K Gold (10g)</option>
+                <option value="silver_999">999 Silver (1kg)</option>
+                <option value="platinum_999">999 Platinum (10g)</option>
+              </select>
+            </label>
 
-          <select
-            value={direction}
-            onChange={(e) => setDirection(e.target.value === 'above' ? 'above' : 'below')}
-            className={inputClass}
-          >
-            <option value="below">Drops below</option>
-            <option value="above">Rises above</option>
-          </select>
+            <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
+              Trigger condition
+              <select
+                value={direction}
+                onChange={(e) => setDirection(e.target.value === 'above' ? 'above' : 'below')}
+                className={`${inputClass} mt-1.5 w-full`}
+              >
+                <option value="below">Drops below</option>
+                <option value="above">Rises above</option>
+              </select>
+            </label>
 
-          <input
-            type="number"
-            min={100}
-            value={target}
-            onChange={(e) => setTarget(e.target.value)}
-            placeholder="Target ₹"
-            className={`${inputClass} tabular-nums`}
-          />
+            <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
+              Target price (₹)
+              <input
+                type="text"
+                inputMode="decimal"
+                value={target}
+                onChange={(e) => {
+                  if (e.target.value === '' || /^\d+$/.test(e.target.value)) {
+                    setTarget(e.target.value);
+                  }
+                }}
+                placeholder="e.g. 115000"
+                className={`${inputClass} mt-1.5 w-full tabular-nums`}
+              />
+            </label>
+          </div>
 
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={contact}
-              onChange={(e) => setContact(e.target.value)}
-              placeholder="Email or mobile"
-              className={`${inputClass} w-full`}
-            />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <label className="block flex-1 text-xs font-medium text-ink-600 dark:text-slate-300">
+              Email or mobile number
+              <input
+                type="text"
+                value={contact}
+                onChange={(e) => setContact(e.target.value)}
+                placeholder="Enter email address or 10-digit mobile number"
+                className={`${inputClass} mt-1.5 w-full`}
+              />
+            </label>
             <button
               type="submit"
-              className="rounded-lg bg-teak-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teak-800 dark:bg-brass-400 dark:text-teak-950 shrink-0"
+              className="rounded-lg bg-teak-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teak-800 dark:bg-brass-400 dark:text-teak-950 shrink-0"
             >
               Save alert
             </button>

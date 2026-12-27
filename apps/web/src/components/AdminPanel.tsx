@@ -98,78 +98,84 @@ export function AdminPanel({
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <label className="text-xs font-medium text-ink-600 dark:text-slate-300">
-            Admin passphrase
-            <input
-              type="password"
-              value={secret}
-              onChange={(e) => setSecret(e.target.value)}
-              placeholder="Enter ADMIN_SECRET"
-              className={inputClass}
-            />
-          </label>
-
-          <label className="text-xs font-medium text-ink-600 dark:text-slate-300">
-            City
-            <select
-              value={citySlug}
-              onChange={(e) => {
-                const slug = e.target.value;
-                setCitySlug(slug);
-                const c = INDIAN_CITIES.find((x) => x.slug === slug);
-                if (c) {
-                  setGoldSpread(String(c.goldSpreadPer10gInr));
-                  setSilverSpread(String(c.silverSpreadPerKgInr));
-                  setPlatinumSpread(String(c.platinumSpreadPer10gInr));
-                }
-              }}
-              className={inputClass}
-            >
-              {INDIAN_CITIES.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="text-xs font-medium text-ink-600 dark:text-slate-300">
-            Gold spread (₹ per 10g)
-            <input
-              type="number"
-              value={goldSpread}
-              onChange={(e) => setGoldSpread(e.target.value)}
-              className={inputClass}
-            />
-          </label>
-
-          <label className="text-xs font-medium text-ink-600 dark:text-slate-300">
-            Silver spread (₹ per 1kg)
-            <input
-              type="number"
-              value={silverSpread}
-              onChange={(e) => setSilverSpread(e.target.value)}
-              className={inputClass}
-            />
-          </label>
-
-          <div className="flex items-end gap-2">
-            <label className="w-full text-xs font-medium text-ink-600 dark:text-slate-300">
-              Platinum (₹ per 10g)
+        <form onSubmit={handleSave} className="mt-6 space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <label className="text-xs font-medium text-ink-600 dark:text-slate-300">
+              Admin passphrase
               <input
-                type="number"
+                type="password"
+                value={secret}
+                onChange={(e) => setSecret(e.target.value)}
+                placeholder="Enter ADMIN_SECRET"
+                className={inputClass}
+              />
+            </label>
+
+            <label className="text-xs font-medium text-ink-600 dark:text-slate-300">
+              City
+              <select
+                value={citySlug}
+                onChange={(e) => {
+                  const slug = e.target.value;
+                  setCitySlug(slug);
+                  const c = INDIAN_CITIES.find((x) => x.slug === slug);
+                  if (c) {
+                    setGoldSpread(String(c.goldSpreadPer10gInr));
+                    setSilverSpread(String(c.silverSpreadPerKgInr));
+                    setPlatinumSpread(String(c.platinumSpreadPer10gInr));
+                  }
+                }}
+                className={inputClass}
+              >
+                {INDIAN_CITIES.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="text-xs font-medium text-ink-600 dark:text-slate-300">
+              Gold spread (₹ per 10g)
+              <input
+                type="text"
+                inputMode="decimal"
+                value={goldSpread}
+                onChange={(e) => setGoldSpread(e.target.value)}
+                className={inputClass}
+              />
+            </label>
+
+            <label className="text-xs font-medium text-ink-600 dark:text-slate-300">
+              Silver spread (₹ per 1kg)
+              <input
+                type="text"
+                inputMode="decimal"
+                value={silverSpread}
+                onChange={(e) => setSilverSpread(e.target.value)}
+                className={inputClass}
+              />
+            </label>
+
+            <label className="text-xs font-medium text-ink-600 dark:text-slate-300">
+              Platinum spread (₹ per 10g)
+              <input
+                type="text"
+                inputMode="decimal"
                 value={platinumSpread}
                 onChange={(e) => setPlatinumSpread(e.target.value)}
                 className={inputClass}
               />
             </label>
+          </div>
+
+          <div className="flex justify-end">
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-teak-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-teak-800 dark:bg-brass-400 dark:text-teak-950 shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teak-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teak-800 dark:bg-brass-400 dark:text-teak-950"
             >
-              <Save className="h-3.5 w-3.5" />
-              <span>Save</span>
+              <Save className="h-4 w-4" />
+              <span>Save spread override</span>
             </button>
           </div>
         </form>
