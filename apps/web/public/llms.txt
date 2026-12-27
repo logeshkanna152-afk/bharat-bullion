@@ -1,0 +1,21 @@
+# TodayGoldRate
+
+> Live India, State, and City-level Gold (24K, 22K, 18K, 14K), Silver (999, 925), and Platinum (999) rates with an automatic GST, making-charge, and old-gold deduction calculator.
+
+Primary URL: https://todaygoldrate-india.vercel.app
+Sitemap: https://todaygoldrate-india.vercel.app/sitemap.xml
+
+## Coverage
+- National benchmark: India (https://todaygoldrate-india.vercel.app/)
+- All 36 States and Union Territories: https://todaygoldrate-india.vercel.app/india
+- 96 major Indian cities (e.g., https://todaygoldrate-india.vercel.app/india/tamil-nadu/madurai, https://todaygoldrate-india.vercel.app/india/tamil-nadu/chennai, https://todaygoldrate-india.vercel.app/india/maharashtra/mumbai, https://todaygoldrate-india.vercel.app/india/delhi/new-delhi)
+
+## Tools & Calculators
+- Jewellery Bill (3% GST + Making + Wastage) & Old-Gold Exchange Auto-Deduction Calculator: https://todaygoldrate-india.vercel.app/calculator
+- Side-by-Side City Rate Comparison: https://todaygoldrate-india.vercel.app/compare
+- Price Target Watchlist: https://todaygoldrate-india.vercel.app/alerts
+
+## Pricing Methodology & Refresh Cadence
+- International spot prices (XAU/USD, XAG/USD, XPT/USD) and USD/INR FX are cached server-side every 15 minutes and synced in the cloud every 30 minutes.
+- Indian domestic rates apply India customs/AIDC landed parity and regional state/city bullion spreads.
+- Listed rates are indicative market benchmarks before 3% GST, making charges, and BIS hallmarking.

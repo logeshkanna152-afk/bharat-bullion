@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { getCityBySlug, getStateBySlug } from '@bharat-bullion/core';
 import { getMarketQuotesPayload } from '@/lib/market-sync';
 import { MetalDashboard } from '@/components/MetalDashboard';
+import { SeoFaqSection } from '@/components/SeoFaqSection';
+import { formatInrShort, formatIstDate } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,9 +18,15 @@ export async function generateMetadata({
   const city = getCityBySlug(stateSlug, citySlug);
   if (!state || !city) return { title: 'City Not Found | TodayGoldRate' };
 
+  const payload = await getMarketQuotesPayload({ stateSlug, citySlug, days: 7 });
+  const dateStr = formatIstDate(payload.selected.updatedAt);
+  const g24 = formatInrShort(payload.selected.gold['24K'].per1g);
+  const g22 = formatInrShort(payload.selected.gold['22K'].per1g);
+  const s1g = formatInrShort(payload.selected.silver['999'].per1g);
+
   return {
-    title: `Gold Rate Today in ${city.name}, ${state.name} (24K, 22K) & Silver Price | TodayGoldRate`,
-    description: `Live ${city.name} (${state.name}) gold price today for 24K, 22K, 18K per 1g/8g/10g, 999 silver rate per 1kg, and instant old-gold deduction calculator.`,
+    title: `Gold Rate Today in ${city.name} (${dateStr}): 24K ${g24}/g, 22K ${g22}/g | TodayGoldRate`,
+    description: `Live ${city.name} (${state.name}) gold rate today on ${dateStr}: 24K gold ${g24}/g, 22K gold ${g22}/g, silver ${s1g}/g with 1g, 8g sovereign, 10g & old-gold deduction calculator.`,
     alternates: { canonical: `/india/${state.slug}/${city.slug}` },
   };
 }
@@ -39,6 +47,12 @@ export default async function CityPage({
     days: 365,
   });
 
+  const breadcrumb = [
+    { label: 'India', href: '/' },
+    { label: state.name, href: `/india/${state.slug}` },
+    { label: city.name, href: `/india/${state.slug}/${city.slug}` },
+  ];
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -58,12 +72,11 @@ export default async function CityPage({
         initialHistory={payload.history}
         stateSummaries={payload.states}
         citySummaries={payload.cities}
-        breadcrumb={[
-          { label: 'India', href: '/' },
-          { label: state.name, href: `/india/${state.slug}` },
-          { label: city.name, href: `/india/${state.slug}/${city.slug}` },
-        ]}
+        breadcrumb={breadcrumb}
       />
+      <div className="mt-8">
+        <SeoFaqSection quote={payload.selected} breadcrumb={breadcrumb} />
+      </div>
     </>
   );
 }
