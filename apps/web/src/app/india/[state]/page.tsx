@@ -13,10 +13,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { state: stateSlug } = await params;
   const state = getStateBySlug(stateSlug);
-  if (!state) return { title: 'State Not Found | BharatBullion' };
+  if (!state) return { title: 'State Not Found | TodayGoldRate' };
 
   return {
-    title: `Gold & Silver Rate Today in ${state.name} | BharatBullion`,
+    title: `Gold & Silver Rate Today in ${state.name} | TodayGoldRate`,
     description: `Check today's 24K, 22K, 18K gold rate, silver price, and platinum rate across cities in ${state.name} with GST & old-gold deduction calculator.`,
   };
 }

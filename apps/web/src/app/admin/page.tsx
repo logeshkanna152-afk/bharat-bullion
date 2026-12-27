@@ -5,7 +5,7 @@ import { AdminPanel } from '@/components/AdminPanel';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Admin Spread Override & Market Sync | BharatBullion',
+  title: 'Admin Spread Override & Market Sync | TodayGoldRate',
 };
 
 export default async function AdminPage() {

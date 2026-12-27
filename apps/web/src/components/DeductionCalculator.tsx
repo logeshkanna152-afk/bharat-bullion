@@ -111,8 +111,8 @@ export function DeductionCalculator({ quote }: { quote: MetalQuoteBundle }) {
   const handleCopySummary = () => {
     const text =
       mode === 'buy'
-        ? `BharatBullion (${quote.locationName}) Bill Estimate: ${weightGrams}g at ${formatInr(selectedRatePer1g)}/g | Metal: ${formatInr(buyResult.metalValueInr)} | Making+Wastage: ${formatInr(buyResult.makingChargesInr + buyResult.wastageValueInr)} | GST (${gstPct}%): ${formatInrPrecise(buyResult.gstInr)} | Payable: ${formatInr(buyResult.finalPayableInr)}`
-        : `BharatBullion (${quote.locationName}) Old Gold Estimate: Gross ${grossWeight}g (Stone -${stoneWeight}g) | Purity ${testedPurity}% | Deducted: -${formatInr(oldGoldResult.totalDeductionsInr)} (${oldGoldResult.totalDeductionPercent}%) | Net Payout: ${formatInr(oldGoldResult.netPayoutInr)}`;
+        ? `TodayGoldRate (${quote.locationName}) Bill Estimate: ${weightGrams}g at ${formatInr(selectedRatePer1g)}/g | Metal: ${formatInr(buyResult.metalValueInr)} | Making+Wastage: ${formatInr(buyResult.makingChargesInr + buyResult.wastageValueInr)} | GST (${gstPct}%): ${formatInrPrecise(buyResult.gstInr)} | Payable: ${formatInr(buyResult.finalPayableInr)}`
+        : `TodayGoldRate (${quote.locationName}) Old Gold Estimate: Gross ${grossWeight}g (Stone -${stoneWeight}g) | Purity ${testedPurity}% | Deducted: -${formatInr(oldGoldResult.totalDeductionsInr)} (${oldGoldResult.totalDeductionPercent}%) | Net Payout: ${formatInr(oldGoldResult.netPayoutInr)}`;
 
     navigator.clipboard.writeText(text).then(() => {
       setCopied(true);

@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'BharatBullion — India Gold & Silver Rates',
-    short_name: 'BharatBullion',
+    name: 'TodayGoldRate — India Gold & Silver Rates',
+    short_name: 'TodayGoldRate',
     description:
       'Live Gold, Silver & Platinum prices across India, all states, and cities with auto-deduction calculator.',
     start_url: '/',

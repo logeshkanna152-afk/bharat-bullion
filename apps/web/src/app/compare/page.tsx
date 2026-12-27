@@ -5,7 +5,7 @@ import { CompareCities } from '@/components/CompareCities';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Compare Gold & Silver Prices Across Indian Cities | BharatBullion',
+  title: 'Compare Gold & Silver Prices Across Indian Cities | TodayGoldRate',
 };
 
 export default async function ComparePage() {

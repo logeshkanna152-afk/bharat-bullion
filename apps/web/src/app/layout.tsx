@@ -17,7 +17,7 @@ const newsreader = Newsreader({
 });
 
 export const metadata: Metadata = {
-  title: 'BharatBullion — Live Gold, Silver & Platinum Rates in India, States & Cities',
+  title: 'TodayGoldRate — Live Gold, Silver & Platinum Rates in India, States & Cities',
   description:
     'Check live 24K, 22K, 18K Gold, Silver, and Platinum rates across India, all 36 States/UTs, and 96 cities with an automatic GST, making-charge, and old-gold deduction calculator.',
   manifest: '/manifest.webmanifest',

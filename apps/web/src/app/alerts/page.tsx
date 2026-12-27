@@ -5,7 +5,7 @@ import { AlertsPanel } from '@/components/AlertsPanel';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Gold & Silver Price Alerts | BharatBullion',
+  title: 'Gold & Silver Price Alerts | TodayGoldRate',
 };
 
 export default async function AlertsPage() {

@@ -14,10 +14,10 @@ export async function generateMetadata({
   const { state: stateSlug, city: citySlug } = await params;
   const state = getStateBySlug(stateSlug);
   const city = getCityBySlug(stateSlug, citySlug);
-  if (!state || !city) return { title: 'City Not Found | BharatBullion' };
+  if (!state || !city) return { title: 'City Not Found | TodayGoldRate' };
 
   return {
-    title: `Gold Rate Today in ${city.name}, ${state.name} (24K, 22K) & Silver Price | BharatBullion`,
+    title: `Gold Rate Today in ${city.name}, ${state.name} (24K, 22K) & Silver Price | TodayGoldRate`,
     description: `Live ${city.name} (${state.name}) gold price today for 24K, 22K, 18K per 1g/8g/10g, 999 silver rate per 1kg, and instant old-gold deduction calculator.`,
   };
 }

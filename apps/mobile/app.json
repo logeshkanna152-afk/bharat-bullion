@@ -1,17 +1,17 @@
 {
   "expo": {
-    "name": "BharatBullion",
-    "slug": "bharat-bullion",
+    "name": "TodayGoldRate",
+    "slug": "todaygoldrate",
     "version": "1.0.0",
-    "scheme": "bharatbullion",
+    "scheme": "todaygoldrate",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "in.bharatbullion.app"
+      "bundleIdentifier": "in.todaygoldrate.app"
     },
     "android": {
-      "package": "in.bharatbullion.app",
+      "package": "in.todaygoldrate.app",
       "adaptiveIcon": {
         "backgroundColor": "#090b10"
       }

@@ -23,7 +23,7 @@ export interface UiStrings {
 
 export const UI_TRANSLATIONS: Record<LanguageCode, UiStrings> = {
   en: {
-    appName: 'BharatBullion',
+    appName: 'TodayGoldRate',
     tagline: 'Live India, State & City Gold, Silver & Platinum Rates',
     liveRates: 'Live Rates',
     statesAndCities: 'States & Cities',
@@ -44,7 +44,7 @@ export const UI_TRANSLATIONS: Record<LanguageCode, UiStrings> = {
       'Rates are indicative market benchmarks derived from spot, FX, and regional bullion spreads. Retail jeweler bills vary by making charges and 3% GST.',
   },
   hi: {
-    appName: 'भारत बुलियन',
+    appName: 'टुडे गोल्ड रेट',
     tagline: 'भारत, सभी राज्यों और शहरों के लाइव सोना, चांदी और प्लैटिनम भाव',
     liveRates: 'लाइव भाव',
     statesAndCities: 'राज्य और शहर',
@@ -65,7 +65,7 @@ export const UI_TRANSLATIONS: Record<LanguageCode, UiStrings> = {
       'ये सांकेतिक बाजार दरें हैं। वास्तविक जौहरी बिल मेकिंग चार्ज और 3% GST के अनुसार भिन्न हो सकते हैं।',
   },
   ta: {
-    appName: 'பாரத் புல்லியன்',
+    appName: 'டுடே கோல்ட் ரேட்',
     tagline: 'இந்தியா, மாநிலம் & நகரங்களின் நேரலை தங்கம், வெள்ளி, பிளாட்டினம் விலை',
     liveRates: 'நேரலை விலை',
     statesAndCities: 'மாநிலம் & நகரங்கள்',
