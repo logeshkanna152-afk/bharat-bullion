@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "BharatBullion",
+    "slug": "bharat-bullion",
+    "version": "1.0.0",
+    "scheme": "bharatbullion",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "in.bharatbullion.app"
+    },
+    "android": {
+      "package": "in.bharatbullion.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#090b10"
+      }
+    },
+    "plugins": ["expo-router"]
+  }
+}
