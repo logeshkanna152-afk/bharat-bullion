@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: 'Gold GST, Making Charges & Old Gold Auto-Deduction Calculator | TodayGoldRate',
   description:
     'Calculate exact jewellery bills with 3% GST and making charges, or automatically deduct stone weight, purity variance, and melting loss for old gold exchange.',
+  alternates: { canonical: '/calculator' },
 };
 
 export default async function CalculatorPage() {

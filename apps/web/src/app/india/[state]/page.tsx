@@ -18,6 +18,7 @@ export async function generateMetadata({
   return {
     title: `Gold & Silver Rate Today in ${state.name} | TodayGoldRate`,
     description: `Check today's 24K, 22K, 18K gold rate, silver price, and platinum rate across cities in ${state.name} with GST & old-gold deduction calculator.`,
+    alternates: { canonical: `/india/${state.slug}` },
   };
 }
 

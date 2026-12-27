@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: 'Gold & Silver Rates in All 36 Indian States & 96 Cities | TodayGoldRate',
   description:
     'Explore live 24K, 22K, 18K Gold, Silver, and Platinum prices across every Indian State, Union Territory, and major city.',
+  alternates: { canonical: '/india' },
 };
 
 export default async function IndiaLocationsPage() {

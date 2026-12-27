@@ -19,6 +19,7 @@ export async function generateMetadata({
   return {
     title: `Gold Rate Today in ${city.name}, ${state.name} (24K, 22K) & Silver Price | TodayGoldRate`,
     description: `Live ${city.name} (${state.name}) gold price today for 24K, 22K, 18K per 1g/8g/10g, 999 silver rate per 1kg, and instant old-gold deduction calculator.`,
+    alternates: { canonical: `/india/${state.slug}/${city.slug}` },
   };
 }
 
