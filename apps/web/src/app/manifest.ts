@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       'Live Gold, Silver & Platinum prices across India, all states, and cities with auto-deduction calculator.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#090b10',
-    theme_color: '#f59e0b',
+    background_color: '#F8F9F7',
+    theme_color: '#112A26',
     icons: [
       {
         src: '/icon.svg',

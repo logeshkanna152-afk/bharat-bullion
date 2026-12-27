@@ -32,7 +32,7 @@ export function formatInrPrecise(amount: number): string {
 
 export function PreferencesProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<LanguageCode>('en');
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
 
   useEffect(() => {
     const savedLang = localStorage.getItem('bb_lang') as LanguageCode | null;
@@ -40,7 +40,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       setLangState(savedLang);
     }
     const savedTheme = localStorage.getItem('bb_theme') as 'dark' | 'light' | null;
-    const initialTheme = savedTheme ?? 'dark';
+    const initialTheme = savedTheme ?? 'light';
     setTheme(initialTheme);
     document.documentElement.classList.toggle('dark', initialTheme === 'dark');
 

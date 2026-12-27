@@ -9,23 +9,32 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-serif)', 'Georgia', 'serif'],
+      },
       colors: {
-        gold: {
-          50: '#fffbeb',
-          100: '#fef3c7',
-          200: '#fde68a',
-          300: '#fcd34d',
-          400: '#fbbf24',
-          500: '#f59e0b',
-          600: '#d97706',
-          700: '#b45309',
+        alabaster: '#F8F9F7',
+        ledger: '#FFFFFF',
+        teak: {
+          950: '#0B1614',
+          900: '#112A26',
+          800: '#193B35',
+          700: '#24524A',
         },
-        obsidian: {
-          950: '#090b10',
-          900: '#0f131b',
-          800: '#161b26',
-          700: '#1e2533',
+        brass: {
+          600: '#8F6800',
+          500: '#A67C00',
+          400: '#C59B27',
+          300: '#E2B74B',
+          100: '#FAF3DC',
         },
+        ink: {
+          900: '#161D1B',
+          600: '#4B5754',
+          400: '#788480',
+        },
+        hairline: '#E2E6E2',
       },
     },
   },

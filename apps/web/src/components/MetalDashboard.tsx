@@ -12,7 +12,6 @@ import {
 } from '@bharat-bullion/core';
 import {
   ArrowDownRight,
-  ArrowRight,
   ArrowUpRight,
   MapPin,
   RefreshCw,
@@ -57,6 +56,41 @@ function getDeltaByUnit(line: PriceLine, unit: WeightUnit): number {
     case '1kg':
       return line.delta10g * 100;
   }
+}
+
+function DeltaReadout({
+  line,
+  unit,
+  onDark = false,
+}: {
+  line: PriceLine;
+  unit: WeightUnit;
+  onDark?: boolean;
+}) {
+  const positive = line.delta10g >= 0;
+  const deltaInr = getDeltaByUnit(line, unit);
+  const colorClass = onDark
+    ? positive
+      ? 'text-emerald-300'
+      : 'text-rose-300'
+    : positive
+      ? 'text-[#136F43] dark:text-emerald-400'
+      : 'text-[#B42318] dark:text-rose-400';
+
+  return (
+    <span className={`inline-flex items-center gap-1 text-xs font-semibold tabular-nums ${colorClass}`}>
+      {positive ? (
+        <ArrowUpRight className="h-3.5 w-3.5" />
+      ) : (
+        <ArrowDownRight className="h-3.5 w-3.5" />
+      )}
+      <span>
+        {positive ? '+' : ''}
+        {formatInr(deltaInr)} ({positive ? '+' : ''}
+        {line.deltaPercent}%)
+      </span>
+    </span>
+  );
 }
 
 export function MetalDashboard({
@@ -104,54 +138,21 @@ export function MetalDashboard({
     }
   };
 
-  const cards = [
-    {
-      title: t.gold24k,
-      sub: '999 Pure Bullion',
-      line: quote.gold['24K'],
-      accent: 'from-amber-400/20 to-yellow-600/5 border-amber-500/30',
-      badge: 'bg-amber-500 text-slate-950',
-    },
-    {
-      title: t.gold22k,
-      sub: '916 Standard Jewellery',
-      line: quote.gold['22K'],
-      accent: 'from-yellow-500/15 to-amber-500/5 border-yellow-500/25',
-      badge: 'bg-yellow-400 text-slate-950',
-    },
-    {
-      title: t.gold18k,
-      sub: '750 Diamond Jewellery',
-      line: quote.gold['18K'],
-      accent: 'from-orange-400/15 to-amber-500/5 border-orange-500/20',
-      badge: 'bg-orange-400 text-slate-950',
-    },
-    {
-      title: t.silver999,
-      sub: 'Fine Silver Bullion',
-      line: quote.silver['999'],
-      accent: 'from-slate-400/20 to-slate-500/5 border-slate-400/30',
-      badge: 'bg-slate-300 text-slate-950',
-    },
-    {
-      title: t.platinum999,
-      sub: '999 Fine Platinum',
-      line: quote.platinum['999'],
-      accent: 'from-sky-400/20 to-cyan-500/5 border-sky-400/30',
-      badge: 'bg-sky-300 text-slate-950',
-    },
-  ];
-
   const featuredCities = useMemoCities(quote, citySummaries);
+  const gold24 = quote.gold['24K'];
+  const gold22 = quote.gold['22K'];
+  const gold18 = quote.gold['18K'];
+  const silver999 = quote.silver['999'];
+  const platinum999 = quote.platinum['999'];
 
   return (
     <div className="space-y-8">
       {breadcrumb && breadcrumb.length > 0 && (
-        <nav className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <nav className="flex flex-wrap items-center gap-2 text-xs text-ink-600 dark:text-slate-400">
           {breadcrumb.map((b, i) => (
             <React.Fragment key={b.href}>
               {i > 0 && <span>/</span>}
-              <Link href={b.href} className="hover:text-amber-500 font-medium">
+              <Link href={b.href} className="hover:text-teak-900 dark:hover:text-white font-medium">
                 {b.label}
               </Link>
             </React.Fragment>
@@ -159,166 +160,239 @@ export function MetalDashboard({
         </nav>
       )}
 
-      {/* Hero Header */}
-      <section className="rounded-3xl border border-amber-500/20 bg-gradient-to-br from-obsidian-900 via-obsidian-900 to-amber-950/30 p-6 text-white shadow-xl dark:border-amber-500/25">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-300">
-              <MapPin className="h-3.5 w-3.5" />
-              <span>
-                {quote.locationLevel === 'india'
-                  ? 'All India National Benchmark'
-                  : quote.locationLevel === 'state'
-                    ? `State Level · ${quote.stateName}`
-                    : `${quote.locationName}, ${quote.stateName}`}
-              </span>
+      {/* Signature Showroom Rate Board */}
+      <section className="rounded-xl bg-teak-900 text-white border border-teak-800 overflow-hidden">
+        <div className="p-6 sm:p-8">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between border-b border-white/10 pb-6">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-xs font-medium text-brass-300">
+                <MapPin className="h-3.5 w-3.5" />
+                <span>
+                  {quote.locationLevel === 'india'
+                    ? 'India national bullion benchmark'
+                    : quote.locationLevel === 'state'
+                      ? `${quote.stateName} state benchmark`
+                      : `${quote.locationName}, ${quote.stateName}`}
+                </span>
+              </div>
+
+              <h1 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+                {quote.locationName} gold &amp; silver board
+              </h1>
+              <p className="mt-1.5 text-sm text-slate-300 max-w-xl">
+                {t.tagline}. Rupee rate ₹{quote.usdInr} per USD.
+              </p>
             </div>
 
-            <h1 className="mt-3 text-2xl sm:text-4xl font-extrabold tracking-tight">
-              {quote.locationName} Gold, Silver & Metal Rates
-            </h1>
-            <p className="mt-1.5 text-sm text-slate-300 max-w-2xl">
-              {t.tagline}. Live USD/INR: <span className="font-semibold text-white">₹{quote.usdInr}</span> · Feed:{' '}
-              <span className="font-mono text-xs text-amber-300">{quote.source}</span>
-            </p>
+            <div className="flex flex-col items-start lg:items-end gap-2.5">
+              <div className="flex flex-wrap items-center gap-1 rounded-lg bg-teak-950/70 p-1 border border-white/10">
+                {(['1g', '8g', '10g', '100g', '1kg'] as WeightUnit[]).map((u) => (
+                  <button
+                    key={u}
+                    type="button"
+                    onClick={() => setUnit(u)}
+                    className={`rounded-md px-3 py-1.5 text-xs font-semibold tabular-nums transition-colors ${
+                      unit === u
+                        ? 'bg-brass-400 text-teak-950'
+                        : 'text-slate-200 hover:bg-white/10'
+                    }`}
+                  >
+                    {u}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleSyncNow}
+                disabled={syncing}
+                className="inline-flex items-center gap-2 text-xs text-slate-300 hover:text-white disabled:opacity-60"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
+                <span>
+                  {syncing
+                    ? 'Refreshing market rate...'
+                    : `Updated ${new Date(quote.updatedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} IST`}
+                </span>
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-col items-start lg:items-end gap-3">
-            <div className="flex flex-wrap items-center gap-1 rounded-xl bg-white/10 p-1 backdrop-blur">
-              {(['1g', '8g', '10g', '100g', '1kg'] as WeightUnit[]).map((u) => (
-                <button
-                  key={u}
-                  type="button"
-                  onClick={() => setUnit(u)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                    unit === u
-                      ? 'bg-amber-400 text-slate-950'
-                      : 'text-slate-200 hover:bg-white/10'
-                  }`}
-                >
-                  {u}
-                </button>
-              ))}
+          {/* Primary 24K & 22K Showroom Display */}
+          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 md:divide-x md:divide-white/10">
+            <div className="md:pr-6">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-slate-300">
+                  {t.gold24k} (999) for {unit}
+                </span>
+                <DeltaReadout line={gold24} unit={unit} onDark />
+              </div>
+              <div className="mt-2 text-4xl sm:text-5xl font-bold tracking-tight text-brass-300 tabular-nums">
+                {formatInr(getPriceByUnit(gold24, unit))}
+              </div>
+              <div className="mt-2 text-xs text-slate-300 tabular-nums">
+                1 gram: {formatInr(gold24.per1g)} · 1 sovereign (8g): {formatInr(gold24.per8g)}
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleSyncNow}
-              disabled={syncing}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/15 disabled:opacity-60"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
-              <span>
-                {syncing
-                  ? 'Auto-syncing live rates...'
-                  : `Auto-Synced · ${new Date(quote.updatedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`}
-              </span>
-            </button>
+            <div className="md:pl-6 border-t border-white/10 pt-5 md:border-t-0 md:pt-0">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-slate-300">
+                  {t.gold22k} (916) for {unit}
+                </span>
+                <DeltaReadout line={gold22} unit={unit} onDark />
+              </div>
+              <div className="mt-2 text-4xl sm:text-5xl font-bold tracking-tight text-white tabular-nums">
+                {formatInr(getPriceByUnit(gold22, unit))}
+              </div>
+              <div className="mt-2 text-xs text-slate-300 tabular-nums">
+                1 gram: {formatInr(gold22.per1g)} · 1 sovereign (8g): {formatInr(gold22.per8g)}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Supporting Metals Strip */}
+        <div className="grid grid-cols-1 divide-y divide-white/10 border-t border-white/10 bg-teak-950/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="px-6 py-4 flex items-center justify-between">
+            <div>
+              <div className="text-xs text-slate-300">{t.gold18k} ({unit})</div>
+              <div className="mt-0.5 text-lg font-bold tabular-nums">
+                {formatInr(getPriceByUnit(gold18, unit))}
+              </div>
+            </div>
+            <DeltaReadout line={gold18} unit={unit} onDark />
+          </div>
+
+          <div className="px-6 py-4 flex items-center justify-between">
+            <div>
+              <div className="text-xs text-slate-300">{t.silver999} ({unit})</div>
+              <div className="mt-0.5 text-lg font-bold tabular-nums">
+                {formatInr(getPriceByUnit(silver999, unit))}
+              </div>
+            </div>
+            <DeltaReadout line={silver999} unit={unit} onDark />
+          </div>
+
+          <div className="px-6 py-4 flex items-center justify-between">
+            <div>
+              <div className="text-xs text-slate-300">{t.platinum999} ({unit})</div>
+              <div className="mt-0.5 text-lg font-bold tabular-nums">
+                {formatInr(getPriceByUnit(platinum999, unit))}
+              </div>
+            </div>
+            <DeltaReadout line={platinum999} unit={unit} onDark />
           </div>
         </div>
       </section>
 
-      {/* 5 Metal Price Cards */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {cards.map((card) => {
-          const val = getPriceByUnit(card.line, unit);
-          const unitDelta = getDeltaByUnit(card.line, unit);
-          const positive = card.line.delta10g >= 0;
-          return (
-            <div
-              key={card.title}
-              className={`rounded-2xl border bg-gradient-to-br p-4 shadow-sm transition-transform hover:-translate-y-0.5 bg-white dark:bg-obsidian-900 ${card.accent}`}
+      {/* Chart + Quick Weight Reference */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          <PriceChart history={history} />
+        </div>
+
+        <aside className="lg:col-span-4 rounded-xl border border-hairline bg-white p-5 dark:border-white/10 dark:bg-teak-900 flex flex-col justify-between">
+          <div>
+            <h2 className="font-serif text-xl font-semibold text-teak-900 dark:text-white">
+              Quick weight sheet
+            </h2>
+            <p className="mt-0.5 text-xs text-ink-600 dark:text-slate-300">
+              {quote.locationName} base bullion rates before GST and making charges.
+            </p>
+
+            <table className="mt-4 w-full text-sm tabular-nums">
+              <thead>
+                <tr className="border-b border-hairline text-left text-xs text-ink-400 dark:border-white/10">
+                  <th className="py-2 font-medium">Weight</th>
+                  <th className="py-2 text-right font-medium">24K Gold</th>
+                  <th className="py-2 text-right font-medium">22K Gold</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-hairline dark:divide-white/10">
+                {[
+                  { label: '1 gram', g24: gold24.per1g, g22: gold22.per1g },
+                  { label: '8 grams (1 Sovereign)', g24: gold24.per8g, g22: gold22.per8g },
+                  { label: '10 grams', g24: gold24.per10g, g22: gold22.per10g },
+                  { label: '100 grams', g24: gold24.per100g, g22: gold22.per100g },
+                ].map((row) => (
+                  <tr key={row.label}>
+                    <td className="py-2.5 text-ink-600 dark:text-slate-300">{row.label}</td>
+                    <td className="py-2.5 text-right font-semibold">{formatInr(row.g24)}</td>
+                    <td className="py-2.5 text-right font-semibold text-brass-600 dark:text-brass-300">
+                      {formatInr(row.g22)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="mt-5 border-t border-hairline pt-4 dark:border-white/10 flex items-center justify-between text-xs">
+            <span className="text-ink-600 dark:text-slate-300">
+              Silver 1 kg: <strong className="text-ink-900 dark:text-white tabular-nums">{formatInr(silver999.per1kg)}</strong>
+            </span>
+            <Link
+              href="/compare"
+              className="font-semibold text-teak-900 underline underline-offset-4 hover:text-brass-600 dark:text-brass-300"
             >
-              <div className="flex items-center justify-between">
-                <span className={`rounded-lg px-2 py-0.5 text-[11px] font-bold ${card.badge}`}>
-                  {card.line.purity}
-                </span>
-                <span
-                  className={`inline-flex items-center gap-0.5 text-xs font-semibold ${
-                    positive ? 'text-emerald-500' : 'text-rose-500'
-                  }`}
-                >
-                  {positive ? (
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  ) : (
-                    <ArrowDownRight className="h-3.5 w-3.5" />
-                  )}
-                  {positive ? '+' : ''}
-                  {card.line.deltaPercent}% ({positive ? '+' : ''}
-                  {formatInr(unitDelta)})
-                </span>
-              </div>
+              Compare cities
+            </Link>
+          </div>
+        </aside>
+      </div>
 
-              <div className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-400">
-                {card.title} · {unit}
-              </div>
-              <div className="mt-1 text-2xl font-extrabold tracking-tight">
-                {formatInr(val)}
-              </div>
-              <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
-                <span>1g: {formatInr(card.line.per1g)}</span>
-                <span>{card.sub}</span>
-              </div>
-            </div>
-          );
-        })}
-      </section>
-
-      {/* Interactive Chart */}
-      <PriceChart history={history} />
-
-      {/* Embedded Auto-Deduction Calculator */}
+      {/* Jewellery & Old-Gold Auto-Deduction Calculator */}
       <DeductionCalculator quote={quote} />
 
-      {/* Featured Cities Comparison Grid */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-obsidian-900">
-        <div className="flex items-center justify-between mb-4">
+      {/* City Comparison Ledger */}
+      <section className="rounded-xl border border-hairline bg-white p-5 sm:p-6 dark:border-white/10 dark:bg-teak-900">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-4">
           <div>
-            <h2 className="text-lg font-bold">
-              {quote.stateName ? `Cities in ${quote.stateName}` : 'Major Indian Metro Cities'}
+            <h2 className="font-serif text-2xl font-semibold text-teak-900 dark:text-white">
+              {quote.stateName ? `Cities across ${quote.stateName}` : 'Major Indian city rates'}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Tap any city for local 24K/22K Gold, Silver & Platinum rates
+            <p className="text-xs text-ink-600 dark:text-slate-300">
+              Select any city to view its local spread, trend chart, and deduction calculator.
             </p>
           </div>
           <Link
             href="/compare"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-amber-500 hover:underline"
+            className="text-xs font-semibold text-teak-900 underline underline-offset-4 hover:text-brass-600 dark:text-brass-300"
           >
-            <span>Compare 3 Cities</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            Compare up to 3 cities
           </Link>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-left text-sm tabular-nums">
             <thead>
-              <tr className="border-b border-slate-200 text-xs uppercase text-slate-400 dark:border-white/10">
-                <th className="py-2.5 pr-4">City</th>
-                <th className="py-2.5 px-3">24K (10g)</th>
-                <th className="py-2.5 px-3">22K (10g)</th>
-                <th className="py-2.5 px-3">18K (10g)</th>
-                <th className="py-2.5 px-3">Silver (1kg)</th>
-                <th className="py-2.5 pl-3 text-right">Platinum (10g)</th>
+              <tr className="border-b border-hairline text-xs text-ink-400 dark:border-white/10">
+                <th className="py-2.5 pr-4 font-medium">City</th>
+                <th className="py-2.5 px-3 font-medium">24K (10g)</th>
+                <th className="py-2.5 px-3 font-medium">22K (10g)</th>
+                <th className="py-2.5 px-3 font-medium">18K (10g)</th>
+                <th className="py-2.5 px-3 font-medium">Silver (1kg)</th>
+                <th className="py-2.5 pl-3 text-right font-medium">Platinum (10g)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+            <tbody className="divide-y divide-hairline dark:divide-white/10">
               {featuredCities.map((c) => (
-                <tr key={c.citySlug} className="hover:bg-slate-50 dark:hover:bg-white/5">
+                <tr key={c.citySlug} className="hover:bg-alabaster dark:hover:bg-white/5">
                   <td className="py-3 pr-4">
                     <Link
                       href={`/india/${c.stateSlug}/${c.citySlug}`}
-                      className="font-semibold text-amber-600 hover:underline dark:text-amber-400"
+                      className="font-semibold text-teak-900 hover:underline dark:text-brass-300"
                     >
                       {c.locationName}
                     </Link>
-                    <div className="text-[11px] text-slate-400">{c.stateName}</div>
+                    <div className="text-xs text-ink-400">{c.stateName}</div>
                   </td>
                   <td className="py-3 px-3 font-semibold">{formatInr(c.gold['24K'].per10g)}</td>
                   <td className="py-3 px-3 font-semibold">{formatInr(c.gold['22K'].per10g)}</td>
-                  <td className="py-3 px-3">{formatInr(c.gold['18K'].per10g)}</td>
-                  <td className="py-3 px-3">{formatInr(c.silver['999'].per1kg)}</td>
-                  <td className="py-3 pl-3 text-right">{formatInr(c.platinum['999'].per10g)}</td>
+                  <td className="py-3 px-3 text-ink-600 dark:text-slate-300">{formatInr(c.gold['18K'].per10g)}</td>
+                  <td className="py-3 px-3 text-ink-600 dark:text-slate-300">{formatInr(c.silver['999'].per1kg)}</td>
+                  <td className="py-3 pl-3 text-right text-ink-600 dark:text-slate-300">{formatInr(c.platinum['999'].per10g)}</td>
                 </tr>
               ))}
             </tbody>
@@ -326,38 +400,36 @@ export function MetalDashboard({
         </div>
       </section>
 
-      {/* All 36 States & UTs Quick Directory */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-obsidian-900">
-        <div className="flex items-center justify-between mb-4">
+      {/* States & Union Territories Index */}
+      <section className="rounded-xl border border-hairline bg-white p-5 sm:p-6 dark:border-white/10 dark:bg-teak-900">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-4">
           <div>
-            <h2 className="text-lg font-bold">All {INDIAN_STATES.length} Indian States & Union Territories</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Covering {INDIAN_CITIES.length}+ major Indian cities with state-level spreads
+            <h2 className="font-serif text-2xl font-semibold text-teak-900 dark:text-white">
+              All {INDIAN_STATES.length} states and union territories
+            </h2>
+            <p className="text-xs text-ink-600 dark:text-slate-300">
+              Live 22K per-10g benchmark across {INDIAN_CITIES.length} cities.
             </p>
           </div>
           <Link
             href="/india"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-amber-500 hover:underline"
+            className="text-xs font-semibold text-teak-900 underline underline-offset-4 hover:text-brass-600 dark:text-brass-300"
           >
-            <span>Full Explorer</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            Browse full directory
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 divide-y divide-hairline sm:grid-cols-2 sm:divide-y-0 sm:gap-x-8 lg:grid-cols-3 dark:divide-white/10">
           {stateSummaries.map((st) => (
             <Link
               key={st.stateSlug}
               href={`/india/${st.stateSlug}`}
-              className="flex items-center justify-between rounded-xl border border-slate-200/80 p-3 text-sm transition hover:border-amber-500/50 hover:bg-amber-500/5 dark:border-white/10"
+              className="flex items-center justify-between border-b border-hairline py-2.5 text-sm hover:text-brass-600 dark:border-white/10 dark:hover:text-brass-300"
             >
-              <div>
-                <div className="font-semibold">{st.locationName}</div>
-                <div className="text-[11px] text-slate-400">
-                  22K: {formatInr(st.gold['22K'].per10g)} / 10g
-                </div>
-              </div>
-              <ArrowRight className="h-4 w-4 text-slate-400" />
+              <span className="font-medium">{st.locationName}</span>
+              <span className="text-xs font-semibold text-ink-600 dark:text-slate-300 tabular-nums">
+                {formatInr(st.gold['22K'].per10g)}
+              </span>
             </Link>
           ))}
         </div>
@@ -378,6 +450,7 @@ function useMemoCities(
     'mumbai',
     'new-delhi',
     'chennai',
+    'madurai',
     'bengaluru',
     'hyderabad',
     'kolkata',

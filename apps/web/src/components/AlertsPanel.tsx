@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import type { MetalQuoteBundle } from '@bharat-bullion/core';
-import { Bell, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { formatInr } from './PreferencesProvider';
 
 interface AlertItem {
@@ -22,10 +22,10 @@ export function AlertsPanel({
   citySummaries: MetalQuoteBundle[];
 }) {
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
-  const [citySlug, setCitySlug] = useState('chennai');
+  const [citySlug, setCitySlug] = useState('madurai');
   const [metal, setMetal] = useState<AlertItem['metal']>('gold_22k');
   const [direction, setDirection] = useState<'below' | 'above'>('below');
-  const [target, setTarget] = useState('72000');
+  const [target, setTarget] = useState('115000');
   const [contact, setContact] = useState('');
   const [status, setStatus] = useState<string | null>(null);
 
@@ -58,11 +58,11 @@ export function AlertsPanel({
     });
 
     if (res.ok) {
-      setStatus('Price alert saved to SQLite watchlist.');
+      setStatus('Price alert saved.');
       setContact('');
       loadAlerts();
     } else {
-      setStatus('Please enter a valid target price and email/phone.');
+      setStatus('Enter a valid target price and email or phone number.');
     }
   };
 
@@ -71,23 +71,21 @@ export function AlertsPanel({
     loadAlerts();
   };
 
+  const inputClass =
+    'rounded-lg border border-hairline bg-alabaster px-3 py-2.5 text-sm font-medium dark:border-white/15 dark:bg-teak-950 dark:text-white';
+
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-obsidian-900">
-        <h1 className="text-2xl font-extrabold flex items-center gap-2">
-          <Bell className="h-6 w-6 text-amber-500" />
-          <span>Price Drop & Target Alerts</span>
+      <div className="rounded-xl border border-hairline bg-white p-6 dark:border-white/10 dark:bg-teak-900">
+        <h1 className="font-serif text-3xl font-semibold text-teak-900 dark:text-white">
+          Price target alerts
         </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Set target thresholds for any Indian city. Alerts are stored in your local SQLite / cloud database ready for cron/FCM dispatch.
+        <p className="mt-1 text-sm text-ink-600 dark:text-slate-300">
+          Track a city price threshold and keep a watchlist of target rates.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <select
-            value={citySlug}
-            onChange={(e) => setCitySlug(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold dark:border-white/10 dark:bg-obsidian-800"
-          >
+          <select value={citySlug} onChange={(e) => setCitySlug(e.target.value)} className={inputClass}>
             {citySummaries.map((c) => (
               <option key={c.citySlug} value={c.citySlug}>
                 {c.locationName} ({c.stateName})
@@ -98,7 +96,7 @@ export function AlertsPanel({
           <select
             value={metal}
             onChange={(e) => setMetal(e.target.value as AlertItem['metal'])}
-            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold dark:border-white/10 dark:bg-obsidian-800"
+            className={inputClass}
           >
             <option value="gold_22k">22K Gold (10g)</option>
             <option value="gold_24k">24K Gold (10g)</option>
@@ -109,10 +107,10 @@ export function AlertsPanel({
           <select
             value={direction}
             onChange={(e) => setDirection(e.target.value === 'above' ? 'above' : 'below')}
-            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold dark:border-white/10 dark:bg-obsidian-800"
+            className={inputClass}
           >
-            <option value="below">Drops Below (≤)</option>
-            <option value="above">Rises Above (≥)</option>
+            <option value="below">Drops below</option>
+            <option value="above">Rises above</option>
           </select>
 
           <input
@@ -121,7 +119,7 @@ export function AlertsPanel({
             value={target}
             onChange={(e) => setTarget(e.target.value)}
             placeholder="Target ₹"
-            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold dark:border-white/10 dark:bg-obsidian-800"
+            className={`${inputClass} tabular-nums`}
           />
 
           <div className="flex gap-2">
@@ -129,40 +127,45 @@ export function AlertsPanel({
               type="text"
               value={contact}
               onChange={(e) => setContact(e.target.value)}
-              placeholder="Email or Mobile"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-white/10 dark:bg-obsidian-800"
+              placeholder="Email or mobile"
+              className={`${inputClass} w-full`}
             />
             <button
               type="submit"
-              className="rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-400 shrink-0"
+              className="rounded-lg bg-teak-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teak-800 dark:bg-brass-400 dark:text-teak-950 shrink-0"
             >
-              Save
+              Save alert
             </button>
           </div>
         </form>
 
-        {status && <p className="mt-3 text-xs font-medium text-amber-500">{status}</p>}
+        {status && <p className="mt-3 text-xs font-medium text-brass-600 dark:text-brass-300">{status}</p>}
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-obsidian-900">
-        <h2 className="text-base font-bold mb-3">Active Watchlist ({alerts.length})</h2>
+      <div className="rounded-xl border border-hairline bg-white p-6 dark:border-white/10 dark:bg-teak-900">
+        <h2 className="font-serif text-xl font-semibold text-teak-900 dark:text-white mb-3">
+          Saved watchlist ({alerts.length})
+        </h2>
         {alerts.length === 0 ? (
-          <p className="text-sm text-slate-400">No alerts created yet. Add one above!</p>
+          <p className="text-sm text-ink-400">No price alerts saved yet. Create one above to start tracking.</p>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-white/5">
+          <div className="divide-y divide-hairline dark:divide-white/10">
             {alerts.map((a) => (
-              <div key={a.id} className="flex items-center justify-between py-3 text-sm">
+              <div key={a.id} className="flex items-center justify-between py-3 text-sm tabular-nums">
                 <div>
-                  <span className="font-bold">{a.cityName}</span> ·{' '}
-                  <span className="uppercase text-xs font-semibold text-amber-500">{a.metal}</span>{' '}
+                  <span className="font-semibold">{a.cityName}</span>{' '}
+                  <span className="text-ink-400">({a.metal.replace('_', ' ')})</span>{' '}
                   <span>{a.direction === 'below' ? '≤' : '≥'}</span>{' '}
-                  <span className="font-bold">{formatInr(a.targetInrPer10gOrKg)}</span>
-                  <div className="text-xs text-slate-400">Notify: {a.contact}</div>
+                  <span className="font-bold text-teak-900 dark:text-brass-300">
+                    {formatInr(a.targetInrPer10gOrKg)}
+                  </span>
+                  <div className="text-xs text-ink-400">Contact: {a.contact}</div>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleDelete(a.id)}
-                  className="rounded-lg p-2 text-slate-400 hover:bg-rose-500/10 hover:text-rose-500"
+                  aria-label="Delete alert"
+                  className="rounded-md p-2 text-ink-400 hover:text-[#B42318]"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

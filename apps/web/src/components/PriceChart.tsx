@@ -8,31 +8,27 @@ type SeriesKey = 'gold24k10g' | 'gold22k10g' | 'silver1kg' | 'platinum10g';
 
 const SERIES_META: Record<
   SeriesKey,
-  { label: string; unit: string; color: string; bg: string }
+  { label: string; unit: string; color: string }
 > = {
   gold24k10g: {
     label: '24K Gold',
     unit: 'per 10g',
-    color: '#f59e0b',
-    bg: 'rgba(245, 158, 11, 0.16)',
+    color: '#A67C00',
   },
   gold22k10g: {
     label: '22K Gold',
     unit: 'per 10g',
-    color: '#fbbf24',
-    bg: 'rgba(251, 191, 36, 0.16)',
+    color: '#C59B27',
   },
   silver1kg: {
     label: '999 Silver',
     unit: 'per 1kg',
-    color: '#94a3b8',
-    bg: 'rgba(148, 163, 184, 0.18)',
+    color: '#4B5754',
   },
   platinum10g: {
     label: '999 Platinum',
     unit: 'per 10g',
-    color: '#38bdf8',
-    bg: 'rgba(56, 189, 248, 0.16)',
+    color: '#193B35',
   },
 };
 
@@ -52,7 +48,7 @@ export function PriceChart({ history }: { history: HistoricalPoint[] }) {
 
   const width = 720;
   const height = 220;
-  const padX = 16;
+  const padX = 12;
   const padY = 20;
 
   const points = visible.map((p, idx) => {
@@ -85,43 +81,45 @@ export function PriceChart({ history }: { history: HistoricalPoint[] }) {
   const meta = SERIES_META[seriesKey];
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-obsidian-900">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="rounded-xl border border-hairline bg-white p-5 dark:border-white/10 dark:bg-teak-900">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <h3 className="text-base font-bold">{meta.label} Price Trend</h3>
+          <div className="flex items-baseline gap-2.5">
+            <h3 className="font-serif text-xl font-semibold text-teak-900 dark:text-white">
+              {meta.label} trend
+            </h3>
             <span
-              className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+              className={`text-xs font-semibold tabular-nums ${
                 periodChange >= 0
-                  ? 'bg-emerald-500/15 text-emerald-500'
-                  : 'bg-rose-500/15 text-rose-500'
+                  ? 'text-[#136F43] dark:text-emerald-400'
+                  : 'text-[#B42318] dark:text-rose-400'
               }`}
             >
               {periodChange >= 0 ? '+' : ''}
-              {periodPct}% ({range}D)
+              {periodPct}% over {range === 365 ? '1 year' : `${range} days`}
             </span>
           </div>
           {activePoint && (
-            <div className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              <span className="font-bold text-slate-900 dark:text-white">
+            <div className="mt-1 text-sm text-ink-600 dark:text-slate-300 tabular-nums">
+              <span className="font-bold text-ink-900 dark:text-white">
                 {formatInr(activePoint.val)}
               </span>{' '}
-              <span>({meta.unit})</span> · <span>{activePoint.point.date}</span>
+              <span>{meta.unit}</span> on <span>{activePoint.point.date}</span>
             </div>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-xl bg-slate-100 p-1 dark:bg-obsidian-800">
+          <div className="flex rounded-lg border border-hairline bg-alabaster p-0.5 dark:border-white/10 dark:bg-teak-950">
             {(Object.keys(SERIES_META) as SeriesKey[]).map((key) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => setSeriesKey(key)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                   seriesKey === key
-                    ? 'bg-amber-500 text-slate-950'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'bg-teak-900 text-white dark:bg-brass-400 dark:text-teak-950'
+                    : 'text-ink-600 dark:text-slate-300'
                 }`}
               >
                 {SERIES_META[key].label}
@@ -129,16 +127,16 @@ export function PriceChart({ history }: { history: HistoricalPoint[] }) {
             ))}
           </div>
 
-          <div className="flex rounded-xl bg-slate-100 p-1 dark:bg-obsidian-800">
+          <div className="flex rounded-lg border border-hairline bg-alabaster p-0.5 dark:border-white/10 dark:bg-teak-950">
             {([7, 30, 90, 365] as const).map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRange(r)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                   range === r
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'bg-white text-ink-900 shadow-sm dark:bg-white/15 dark:text-white'
+                    : 'text-ink-600 dark:text-slate-300'
                 }`}
               >
                 {r === 365 ? '1Y' : `${r}D`}
@@ -156,20 +154,31 @@ export function PriceChart({ history }: { history: HistoricalPoint[] }) {
         >
           <defs>
             <linearGradient id={`grad-${seriesKey}`} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor={meta.color} stopOpacity="0.32" />
-              <stop offset="100%" stopColor={meta.color} stopOpacity="0.01" />
+              <stop offset="0%" stopColor={meta.color} stopOpacity="0.18" />
+              <stop offset="100%" stopColor={meta.color} stopOpacity="0.0" />
             </linearGradient>
           </defs>
 
-          {areaPath && (
-            <path d={areaPath} fill={`url(#grad-${seriesKey})`} />
-          )}
+          {[0.25, 0.5, 0.75].map((ratio) => (
+            <line
+              key={ratio}
+              x1={padX}
+              x2={width - padX}
+              y1={padY + ratio * (height - padY * 2)}
+              y2={padY + ratio * (height - padY * 2)}
+              stroke="currentColor"
+              strokeOpacity="0.08"
+              strokeWidth="1"
+            />
+          ))}
+
+          {areaPath && <path d={areaPath} fill={`url(#grad-${seriesKey})`} />}
           {linePath && (
             <path
               d={linePath}
               fill="none"
               stroke={meta.color}
-              strokeWidth="2.5"
+              strokeWidth="2.2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -183,15 +192,15 @@ export function PriceChart({ history }: { history: HistoricalPoint[] }) {
                 x2={activePoint.x}
                 y2={height - padY}
                 stroke={meta.color}
-                strokeDasharray="4 4"
-                strokeOpacity="0.5"
+                strokeDasharray="3 3"
+                strokeOpacity="0.55"
               />
               <circle
                 cx={activePoint.x}
                 cy={activePoint.y}
-                r="5"
+                r="4.5"
                 fill={meta.color}
-                stroke="#090b10"
+                stroke="#FFFFFF"
                 strokeWidth="2"
               />
             </>
@@ -210,9 +219,9 @@ export function PriceChart({ history }: { history: HistoricalPoint[] }) {
           ))}
         </svg>
 
-        <div className="flex justify-between text-[11px] text-slate-400 px-2">
-          <span>Low: {formatInr(minVal)}</span>
-          <span>High: {formatInr(maxVal)}</span>
+        <div className="flex justify-between border-t border-hairline pt-2 text-xs text-ink-600 dark:border-white/10 dark:text-slate-400 tabular-nums">
+          <span>Period low: {formatInr(minVal)}</span>
+          <span>Period high: {formatInr(maxVal)}</span>
         </div>
       </div>
     </div>

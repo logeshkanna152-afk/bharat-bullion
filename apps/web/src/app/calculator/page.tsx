@@ -15,10 +15,12 @@ export default async function CalculatorPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-obsidian-900">
-        <h1 className="text-2xl font-extrabold">Jewellery & Old-Gold Auto-Deduction Calculator</h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Switch between New Jewellery Billing (with 3% GST & making charges) and Old-Gold Exchange Melt Deductions.
+      <div className="rounded-xl border border-hairline bg-white p-6 dark:border-white/10 dark:bg-teak-900">
+        <h1 className="font-serif text-3xl font-semibold text-teak-900 dark:text-white">
+          Jewellery bill &amp; old-gold deduction calculator
+        </h1>
+        <p className="mt-1 text-sm text-ink-600 dark:text-slate-300">
+          Compare a new showroom bill (with making charges and 3% GST) against old-gold exchange deductions.
         </p>
       </div>
       <DeductionCalculator quote={payload.india} />

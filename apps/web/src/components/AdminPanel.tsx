@@ -5,18 +5,18 @@ import {
   INDIAN_CITIES,
   type CitySpreadOverride,
 } from '@bharat-bullion/core';
-import { RefreshCw, Save, Shield, Trash2 } from 'lucide-react';
+import { RefreshCw, Save, Trash2 } from 'lucide-react';
 
 export function AdminPanel({
   initialOverrides,
 }: {
   initialOverrides: Record<string, CitySpreadOverride>;
 }) {
-  const [secret, setSecret] = useState('bharat-admin-dev');
-  const [citySlug, setCitySlug] = useState('chennai');
-  const [goldSpread, setGoldSpread] = useState('580');
-  const [silverSpread, setSilverSpread] = useState('3800');
-  const [platinumSpread, setPlatinumSpread] = useState('290');
+  const [secret, setSecret] = useState('');
+  const [citySlug, setCitySlug] = useState('madurai');
+  const [goldSpread, setGoldSpread] = useState('1915');
+  const [silverSpread, setSilverSpread] = useState('16330');
+  const [platinumSpread, setPlatinumSpread] = useState('295');
   const [overrides, setOverrides] = useState(initialOverrides);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -39,9 +39,9 @@ export function AdminPanel({
     if (res.ok) {
       const data = (await res.json()) as { override: CitySpreadOverride };
       setOverrides((prev) => ({ ...prev, [citySlug]: data.override }));
-      setMessage(`Updated live spread override for ${citySlug}.`);
+      setMessage(`Saved spread override for ${citySlug}.`);
     } else {
-      setMessage('Unauthorized or invalid input. Check ADMIN_SECRET.');
+      setMessage('Secret did not match. Enter your ADMIN_SECRET to save spread changes.');
     }
   };
 
@@ -59,51 +59,58 @@ export function AdminPanel({
         delete copy[slug];
         return copy;
       });
+    } else {
+      setMessage('Enter your ADMIN_SECRET above before removing an override.');
     }
   };
 
   const handleForceSync = async () => {
     const res = await fetch('/api/rates/sync', { method: 'POST' });
     if (res.ok) {
-      setMessage('Triggered immediate market spot + USD/INR cache refresh.');
+      setMessage('Refreshed live spot and currency rates.');
+    } else {
+      setMessage('Scheduled market sync is protected by CRON_SECRET.');
     }
   };
 
+  const inputClass =
+    'mt-1.5 w-full rounded-lg border border-hairline bg-alabaster px-3 py-2 text-sm font-semibold tabular-nums dark:border-white/15 dark:bg-teak-950 dark:text-white';
+
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-obsidian-900">
+      <div className="rounded-xl border border-hairline bg-white p-6 dark:border-white/10 dark:bg-teak-900">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-extrabold flex items-center gap-2">
-              <Shield className="h-6 w-6 text-amber-500" />
-              <span>Admin Spread Override & Sync Console</span>
+            <h1 className="font-serif text-3xl font-semibold text-teak-900 dark:text-white">
+              City spread adjustments
             </h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Fine-tune any city&apos;s local jeweler association spread over the India benchmark without changing code.
+            <p className="mt-1 text-sm text-ink-600 dark:text-slate-300">
+              Adjust any city&apos;s local bullion association spread over the India landed rate.
             </p>
           </div>
           <button
             type="button"
             onClick={handleForceSync}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400"
+            className="inline-flex items-center gap-2 rounded-lg border border-hairline bg-alabaster px-3.5 py-2 text-xs font-semibold text-ink-900 hover:border-teak-900 dark:border-white/15 dark:bg-teak-950 dark:text-white"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            <span>Force Market Sync</span>
+            <span>Refresh market feed</span>
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <label className="text-xs font-medium text-slate-500">
-            Admin Secret
+        <form onSubmit={handleSave} className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <label className="text-xs font-medium text-ink-600 dark:text-slate-300">
+            Admin passphrase
             <input
               type="password"
               value={secret}
               onChange={(e) => setSecret(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-white/10 dark:bg-obsidian-800"
+              placeholder="Enter ADMIN_SECRET"
+              className={inputClass}
             />
           </label>
 
-          <label className="text-xs font-medium text-slate-500">
+          <label className="text-xs font-medium text-ink-600 dark:text-slate-300">
             City
             <select
               value={citySlug}
@@ -117,7 +124,7 @@ export function AdminPanel({
                   setPlatinumSpread(String(c.platinumSpreadPer10gInr));
                 }
               }}
-              className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold dark:border-white/10 dark:bg-obsidian-800"
+              className={inputClass}
             >
               {INDIAN_CITIES.map((c) => (
                 <option key={c.slug} value={c.slug}>
@@ -127,39 +134,39 @@ export function AdminPanel({
             </select>
           </label>
 
-          <label className="text-xs font-medium text-slate-500">
-            Gold Spread (₹/10g)
+          <label className="text-xs font-medium text-ink-600 dark:text-slate-300">
+            Gold spread (₹ per 10g)
             <input
               type="number"
               value={goldSpread}
               onChange={(e) => setGoldSpread(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold dark:border-white/10 dark:bg-obsidian-800"
+              className={inputClass}
             />
           </label>
 
-          <label className="text-xs font-medium text-slate-500">
-            Silver Spread (₹/1kg)
+          <label className="text-xs font-medium text-ink-600 dark:text-slate-300">
+            Silver spread (₹ per 1kg)
             <input
               type="number"
               value={silverSpread}
               onChange={(e) => setSilverSpread(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold dark:border-white/10 dark:bg-obsidian-800"
+              className={inputClass}
             />
           </label>
 
           <div className="flex items-end gap-2">
-            <label className="w-full text-xs font-medium text-slate-500">
-              Platinum (₹/10g)
+            <label className="w-full text-xs font-medium text-ink-600 dark:text-slate-300">
+              Platinum (₹ per 10g)
               <input
                 type="number"
                 value={platinumSpread}
                 onChange={(e) => setPlatinumSpread(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold dark:border-white/10 dark:bg-obsidian-800"
+                className={inputClass}
               />
             </label>
             <button
               type="submit"
-              className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white dark:bg-white dark:text-slate-950 shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teak-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-teak-800 dark:bg-brass-400 dark:text-teak-950 shrink-0"
             >
               <Save className="h-3.5 w-3.5" />
               <span>Save</span>
@@ -167,26 +174,27 @@ export function AdminPanel({
           </div>
         </form>
 
-        {message && <p className="mt-3 text-xs font-semibold text-amber-500">{message}</p>}
+        {message && <p className="mt-3 text-xs font-medium text-brass-600 dark:text-brass-300">{message}</p>}
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-obsidian-900">
-        <h2 className="text-base font-bold mb-3">
-          Active City Overrides ({Object.keys(overrides).length})
+      <div className="rounded-xl border border-hairline bg-white p-6 dark:border-white/10 dark:bg-teak-900">
+        <h2 className="font-serif text-xl font-semibold text-teak-900 dark:text-white mb-3">
+          Active overrides ({Object.keys(overrides).length})
         </h2>
         {Object.keys(overrides).length === 0 ? (
-          <p className="text-sm text-slate-400">Using default regional spreads for all cities.</p>
+          <p className="text-sm text-ink-400">All cities are currently using their default regional spreads.</p>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-white/5 text-sm">
+          <div className="divide-y divide-hairline dark:divide-white/10 text-sm tabular-nums">
             {Object.values(overrides).map((ov) => (
               <div key={ov.citySlug} className="flex items-center justify-between py-2.5">
                 <div>
-                  <span className="font-bold capitalize">{ov.citySlug}</span> · Gold +{ov.goldSpreadPer10gInr}/10g · Silver +{ov.silverSpreadPerKgInr}/1kg · Platinum +{ov.platinumSpreadPer10gInr}/10g
+                  <span className="font-semibold capitalize">{ov.citySlug}</span> — Gold +{ov.goldSpreadPer10gInr}/10g, Silver +{ov.silverSpreadPerKgInr}/1kg, Platinum +{ov.platinumSpreadPer10gInr}/10g
                 </div>
                 <button
                   type="button"
                   onClick={() => handleDelete(ov.citySlug)}
-                  className="p-1.5 text-slate-400 hover:text-rose-500"
+                  aria-label="Remove override"
+                  className="p-1.5 text-ink-400 hover:text-[#B42318]"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
