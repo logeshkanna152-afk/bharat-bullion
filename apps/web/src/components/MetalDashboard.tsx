@@ -208,7 +208,7 @@ export function MetalDashboard({
                     type="text"
                     inputMode="decimal"
                     aria-label="Custom grams for showroom board"
-                    placeholder="gram"
+                    placeholder="0"
                     value={gramsInput}
                     onChange={(e) => {
                       if (e.target.value === '' || /^\d*\.?\d*$/.test(e.target.value)) {
