@@ -11,28 +11,58 @@ import { formatInr, formatInrPrecise, usePreferences } from './PreferencesProvid
 
 type MetalOption = 'gold_24k' | 'gold_22k' | 'gold_18k' | 'silver_999' | 'platinum_999';
 
+function parseDecimal(raw: string, max?: number): number {
+  if (!raw.trim()) return 0;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return max !== undefined ? Math.min(max, n) : n;
+}
+
+function handleDecimalChange(
+  raw: string,
+  setter: React.Dispatch<React.SetStateAction<string>>
+) {
+  if (raw === '' || /^\d*\.?\d*$/.test(raw)) {
+    setter(raw);
+  }
+}
+
 export function DeductionCalculator({ quote }: { quote: MetalQuoteBundle }) {
   const { t } = usePreferences();
   const [mode, setMode] = useState<'buy' | 'old_gold'>('buy');
   const [copied, setCopied] = useState(false);
 
-  // Buy Jewellery State
+  // Buy Jewellery Input Strings (allows clearing 0 freely)
   const [metal, setMetal] = useState<MetalOption>('gold_22k');
-  const [weightGrams, setWeightGrams] = useState(10);
+  const [weightInput, setWeightInput] = useState('10');
   const [makingType, setMakingType] = useState<'percent' | 'flat_per_gram'>('percent');
-  const [makingValue, setMakingValue] = useState(10);
-  const [wastagePct, setWastagePct] = useState(2);
-  const [hallmarkPieces, setHallmarkPieces] = useState(1);
-  const [gstPct, setGstPct] = useState(3);
-  const [discountInr, setDiscountInr] = useState(0);
+  const [makingInput, setMakingInput] = useState('10');
+  const [wastageInput, setWastageInput] = useState('2');
+  const [hallmarkInput, setHallmarkInput] = useState('1');
+  const [gstInput, setGstInput] = useState('3');
+  const [discountInput, setDiscountInput] = useState('0');
 
-  // Old Gold Auto-Deduction State
-  const [grossWeight, setGrossWeight] = useState(12);
-  const [stoneWeight, setStoneWeight] = useState(1);
-  const [testedPurity, setTestedPurity] = useState(91.6);
-  const [meltingLoss, setMeltingLoss] = useState(2);
-  const [jewelerSpread, setJewelerSpread] = useState(1);
-  const [testingFee, setTestingFee] = useState(0);
+  // Old Gold Auto-Deduction Input Strings
+  const [grossWeightInput, setGrossWeightInput] = useState('12');
+  const [stoneWeightInput, setStoneWeightInput] = useState('1');
+  const [testedPurityInput, setTestedPurityInput] = useState('91.6');
+  const [meltingLossInput, setMeltingLossInput] = useState('2');
+  const [jewelerSpreadInput, setJewelerSpreadInput] = useState('1');
+  const [testingFeeInput, setTestingFeeInput] = useState('0');
+
+  const weightGrams = parseDecimal(weightInput);
+  const makingValue = parseDecimal(makingInput);
+  const wastagePct = parseDecimal(wastageInput);
+  const hallmarkPieces = Math.floor(parseDecimal(hallmarkInput, 50));
+  const gstPct = parseDecimal(gstInput);
+  const discountInr = parseDecimal(discountInput);
+
+  const grossWeight = parseDecimal(grossWeightInput);
+  const stoneWeight = parseDecimal(stoneWeightInput);
+  const testedPurity = parseDecimal(testedPurityInput, 100);
+  const meltingLoss = parseDecimal(meltingLossInput, 100);
+  const jewelerSpread = parseDecimal(jewelerSpreadInput, 100);
+  const testingFee = parseDecimal(testingFeeInput);
 
   const selectedRatePer1g = useMemo(() => {
     switch (metal) {
@@ -153,11 +183,11 @@ export function DeductionCalculator({ quote }: { quote: MetalQuoteBundle }) {
               <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
                 Weight in grams
                 <input
-                  type="number"
-                  min={0.1}
-                  step={0.1}
-                  value={weightGrams}
-                  onChange={(e) => setWeightGrams(Math.max(0, Number(e.target.value)))}
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={weightInput}
+                  onChange={(e) => handleDecimalChange(e.target.value, setWeightInput)}
                   className={inputClass}
                 />
               </label>
@@ -181,11 +211,11 @@ export function DeductionCalculator({ quote }: { quote: MetalQuoteBundle }) {
               <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
                 Making ({makingType === 'percent' ? '%' : '₹/g'})
                 <input
-                  type="number"
-                  min={0}
-                  step={0.5}
-                  value={makingValue}
-                  onChange={(e) => setMakingValue(Math.max(0, Number(e.target.value)))}
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={makingInput}
+                  onChange={(e) => handleDecimalChange(e.target.value, setMakingInput)}
                   className={inputClass}
                 />
               </label>
@@ -193,11 +223,11 @@ export function DeductionCalculator({ quote }: { quote: MetalQuoteBundle }) {
               <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
                 Wastage (%)
                 <input
-                  type="number"
-                  min={0}
-                  step={0.5}
-                  value={wastagePct}
-                  onChange={(e) => setWastagePct(Math.max(0, Number(e.target.value)))}
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={wastageInput}
+                  onChange={(e) => handleDecimalChange(e.target.value, setWastageInput)}
                   className={inputClass}
                 />
               </label>
@@ -205,11 +235,11 @@ export function DeductionCalculator({ quote }: { quote: MetalQuoteBundle }) {
               <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
                 GST (%)
                 <input
-                  type="number"
-                  min={0}
-                  step={0.5}
-                  value={gstPct}
-                  onChange={(e) => setGstPct(Math.max(0, Number(e.target.value)))}
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={gstInput}
+                  onChange={(e) => handleDecimalChange(e.target.value, setGstInput)}
                   className={inputClass}
                 />
               </label>
@@ -217,11 +247,11 @@ export function DeductionCalculator({ quote }: { quote: MetalQuoteBundle }) {
               <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
                 Discount (₹)
                 <input
-                  type="number"
-                  min={0}
-                  step={100}
-                  value={discountInr}
-                  onChange={(e) => setDiscountInr(Math.max(0, Number(e.target.value)))}
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={discountInput}
+                  onChange={(e) => handleDecimalChange(e.target.value, setDiscountInput)}
                   className={inputClass}
                 />
               </label>
@@ -232,7 +262,7 @@ export function DeductionCalculator({ quote }: { quote: MetalQuoteBundle }) {
                 <button
                   key={w}
                   type="button"
-                  onClick={() => setWeightGrams(w)}
+                  onClick={() => setWeightInput(String(w))}
                   className={`rounded-md border px-2.5 py-1 text-xs font-medium tabular-nums ${
                     weightGrams === w
                       ? 'border-teak-900 bg-teak-900 text-white dark:border-brass-300 dark:bg-brass-400 dark:text-teak-950'
@@ -245,11 +275,15 @@ export function DeductionCalculator({ quote }: { quote: MetalQuoteBundle }) {
               <label className="ml-auto flex items-center gap-2 text-xs text-ink-600 dark:text-slate-300">
                 <span>BIS hallmark pieces</span>
                 <input
-                  type="number"
-                  min={0}
-                  max={20}
-                  value={hallmarkPieces}
-                  onChange={(e) => setHallmarkPieces(Math.max(0, Number(e.target.value)))}
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="0"
+                  value={hallmarkInput}
+                  onChange={(e) => {
+                    if (e.target.value === '' || /^\d+$/.test(e.target.value)) {
+                      setHallmarkInput(e.target.value);
+                    }
+                  }}
                   className="w-16 rounded-md border border-hairline bg-alabaster px-2 py-1 text-xs font-semibold tabular-nums dark:border-white/15 dark:bg-teak-950"
                 />
               </label>
@@ -322,11 +356,11 @@ export function DeductionCalculator({ quote }: { quote: MetalQuoteBundle }) {
               <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
                 Gross weight (g)
                 <input
-                  type="number"
-                  min={0.1}
-                  step={0.1}
-                  value={grossWeight}
-                  onChange={(e) => setGrossWeight(Math.max(0, Number(e.target.value)))}
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={grossWeightInput}
+                  onChange={(e) => handleDecimalChange(e.target.value, setGrossWeightInput)}
                   className={inputClass}
                 />
               </label>
@@ -334,11 +368,11 @@ export function DeductionCalculator({ quote }: { quote: MetalQuoteBundle }) {
               <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
                 Stone or wax weight (g)
                 <input
-                  type="number"
-                  min={0}
-                  step={0.1}
-                  value={stoneWeight}
-                  onChange={(e) => setStoneWeight(Math.max(0, Number(e.target.value)))}
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={stoneWeightInput}
+                  onChange={(e) => handleDecimalChange(e.target.value, setStoneWeightInput)}
                   className={inputClass}
                 />
               </label>
@@ -346,12 +380,11 @@ export function DeductionCalculator({ quote }: { quote: MetalQuoteBundle }) {
               <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
                 Tested purity (%)
                 <input
-                  type="number"
-                  min={10}
-                  max={100}
-                  step={0.1}
-                  value={testedPurity}
-                  onChange={(e) => setTestedPurity(Math.min(100, Math.max(0, Number(e.target.value))))}
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="91.6"
+                  value={testedPurityInput}
+                  onChange={(e) => handleDecimalChange(e.target.value, setTestedPurityInput)}
                   className={inputClass}
                 />
               </label>
@@ -361,12 +394,11 @@ export function DeductionCalculator({ quote }: { quote: MetalQuoteBundle }) {
               <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
                 Melting loss (%)
                 <input
-                  type="number"
-                  min={0}
-                  max={25}
-                  step={0.5}
-                  value={meltingLoss}
-                  onChange={(e) => setMeltingLoss(Math.max(0, Number(e.target.value)))}
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={meltingLossInput}
+                  onChange={(e) => handleDecimalChange(e.target.value, setMeltingLossInput)}
                   className={inputClass}
                 />
               </label>
@@ -374,12 +406,11 @@ export function DeductionCalculator({ quote }: { quote: MetalQuoteBundle }) {
               <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
                 Jeweller spread (%)
                 <input
-                  type="number"
-                  min={0}
-                  max={20}
-                  step={0.5}
-                  value={jewelerSpread}
-                  onChange={(e) => setJewelerSpread(Math.max(0, Number(e.target.value)))}
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={jewelerSpreadInput}
+                  onChange={(e) => handleDecimalChange(e.target.value, setJewelerSpreadInput)}
                   className={inputClass}
                 />
               </label>
@@ -387,11 +418,11 @@ export function DeductionCalculator({ quote }: { quote: MetalQuoteBundle }) {
               <label className="block text-xs font-medium text-ink-600 dark:text-slate-300">
                 Testing fee (₹)
                 <input
-                  type="number"
-                  min={0}
-                  step={50}
-                  value={testingFee}
-                  onChange={(e) => setTestingFee(Math.max(0, Number(e.target.value)))}
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={testingFeeInput}
+                  onChange={(e) => handleDecimalChange(e.target.value, setTestingFeeInput)}
                   className={inputClass}
                 />
               </label>
@@ -407,7 +438,7 @@ export function DeductionCalculator({ quote }: { quote: MetalQuoteBundle }) {
                 <button
                   key={preset.label}
                   type="button"
-                  onClick={() => setTestedPurity(preset.val)}
+                  onClick={() => setTestedPurityInput(String(preset.val))}
                   className={`rounded-md border px-2.5 py-1 text-xs font-medium tabular-nums ${
                     testedPurity === preset.val
                       ? 'border-teak-900 bg-teak-900 text-white dark:border-brass-300 dark:bg-brass-400 dark:text-teak-950'
